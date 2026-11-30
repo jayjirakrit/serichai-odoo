@@ -12,8 +12,7 @@ class AnthropicClient(AiConnectionClient):
     """Claude Messages API."""
 
     def handle_message(self, messages=None, temperature=None, **kwargs):
-        # temperature is never sent: current Claude models reject sampling
-        # parameters (R5).
+        # temperature is never sent: Claude rejects it.
         connection = self._check_settings(require_key=True)
         system, wire = self._wire_messages(messages or [])
         payload = {
@@ -54,8 +53,7 @@ class AnthropicClient(AiConnectionClient):
                 else:
                     wire.append({"role": "user", "content": [block]})
             elif role == "assistant":
-                # Raw blocks are replayed verbatim: thinking blocks must come
-                # back unchanged in a tool loop (R5).
+                # Replay raw blocks unchanged (thinking blocks included).
                 wire.append(
                     {
                         "role": "assistant",
@@ -76,8 +74,7 @@ class AnthropicClient(AiConnectionClient):
         }
 
     def _blocks(self, message):
-        """Content blocks for a neutral assistant message (e.g. history from
-        another provider)."""
+        """Content blocks for an assistant message built by another provider."""
         blocks = []
         if (message.get("content") or "").strip():
             blocks.append({"type": "text", "text": message["content"]})
@@ -92,9 +89,7 @@ class AnthropicClient(AiConnectionClient):
             }
             for call in message.get("tool_calls") or []
         ]
-        # Claude refuses empty content and blank text blocks; a placeholder
-        # keeps the user/assistant turns alternating (skipping the message
-        # would put two user turns side by side).
+        # Claude rejects empty content; a placeholder keeps turns alternating.
         return blocks or [{"type": "text", "text": "(no answer)"}]
 
     @staticmethod
@@ -124,9 +119,8 @@ class AnthropicClient(AiConnectionClient):
             if block["type"] == "tool_use"
         ]
         if data.get("stop_reason") == "refusal" and not text:
-            text = self._("The AI declined to answer.")  # EC-1: not an error
+            text = self._("The AI declined to answer.")
         usage = data.get("usage") or {}
-        # Null token counts count as 0.
         usage = {
             "prompt_tokens": int(usage.get("input_tokens") or 0),
             "completion_tokens": int(usage.get("output_tokens") or 0),

@@ -31,14 +31,14 @@ class TestAiRun(AiConnectorCase):
     def _tool_replies(call):
         return [m for m in call.json["messages"] if m["role"] == "tool"]
 
-    # TC-020: a run without tools returns the answer, summed usage and rounds
+    # A run without tools returns the answer, summed usage and rounds
     def test_tc020_no_tools(self):
         with self.mock_http(self.openai_text("Hello", 7, 3)) as calls:
             result = self.connection_openai._run("hi", system_prompt="be brief")
         self.assertEqual(result, ("Hello", 7, 3, 1))
         self.assertEqual(len(calls), 1)
 
-    # TC-021: an internal user's tool call posts on the record as that user
+    # An internal user's tool call posts on the record as that user
     def test_tc021_tool_on_record(self):
         # Posting on a contact needs write access on it (mail post access),
         # i.e. the default "Contact Creation" right of internal users.
@@ -67,7 +67,7 @@ class TestAiRun(AiConnectorCase):
         self.assertEqual(replies[0]["tool_call_id"], "call_1")
         self.assertNotIn("error", json.loads(replies[0]["content"]))
 
-    # TC-022: the caller's history list is never modified
+    # The caller's history list is never modified
     def test_tc022_history_untouched(self):
         history = [
             {"role": "user", "content": "earlier question"},
@@ -85,7 +85,7 @@ class TestAiRun(AiConnectorCase):
         self.assertEqual(history, snapshot)
         self.assertEqual(len(history), 2)
 
-    # TC-023: a call to an unknown tool is answered with an UnknownTool error
+    # A call to an unknown tool is answered with an UnknownTool error
     def test_tc023_unknown_tool(self):
         with self.mock_http(
             self.openai_tool_calls(("no_such_tool", {})), self.openai_text("final")
@@ -99,7 +99,7 @@ class TestAiRun(AiConnectorCase):
         self.assertEqual(content["tool"], "no_such_tool")
         self.assertEqual(answer, "final")
 
-    # TC-024: one of two tool calls fails; only its change is undone, both get a reply
+    # One of two tool calls fails; only its change is undone, both get a reply
     def test_tc024_failing_tool_rolled_back(self):
         def post_then_fail(tool, message=None, record=None, **kwargs):
             record.message_post(body="partial")
@@ -125,7 +125,7 @@ class TestAiRun(AiConnectorCase):
         self.assertEqual(len(self.partner.message_ids), before)
         self.assertEqual(answer, "done")
 
-    # TC-025: tools run with the caller's rights even when passed sudo()'ed
+    # Tools run with the caller's rights even when passed sudo()'ed
     def test_tc025_user_rights_sudo_dropped(self):
         def forbidden_write(tool, message=None, record=None, **kwargs):
             record.write({"name": "X"})
@@ -147,7 +147,7 @@ class TestAiRun(AiConnectorCase):
         self.assertEqual(reply["type"], "AccessError")
         self.assertEqual(answer, "done")
 
-    # TC-026: a provider that never stops calling tools is cut off after 10 rounds
+    # A provider that never stops calling tools is cut off after 10 rounds
     def test_tc026_endless_tool_calls(self):
         answers = [self.openai_tool_calls(("get_date", {})) for _i in range(10)]
         with self.mock_http(*answers) as calls, \
@@ -155,8 +155,8 @@ class TestAiRun(AiConnectorCase):
             self.connection_openai._run("loop", tools=self.tool_date)
         self.assertEqual(len(calls), 10)
 
-    # Review CR3: the system prompt comes before the caller's history
-    def test_review_cr3_system_prompt_first(self):
+    # The system prompt comes before the caller's history
+    def test_system_prompt_first(self):
         history = [
             {"role": "user", "content": "earlier question"},
             {"role": "assistant", "content": "earlier answer"},
@@ -175,9 +175,9 @@ class TestAiRun(AiConnectorCase):
         )
         self.assertEqual(history, snapshot)
 
-    # Review CR7: a concurrency error in a tool is re-raised (so Odoo retries
+    # A concurrency error in a tool is re-raised (so Odoo retries
     # the request), not answered to the AI as a tool error
-    def test_review_cr7_concurrency_error_reraised(self):
+    def test_concurrency_error_reraised(self):
         for error_class in (pg_errors.SerializationFailure, pg_errors.LockNotAvailable):
             def conflict(tool, message=None, record=None, error_class=error_class,
                          **kwargs):
@@ -194,9 +194,8 @@ class TestAiRun(AiConnectorCase):
                 )
             self.assertEqual(len(calls), 1)
 
-    # Review QE4: a caller's max_iterations above 10 is clamped to 10
-    # (NFR-004); a lower value is kept
-    def test_review_qe4_max_iterations_clamped(self):
+    # A caller's max_iterations above 10 is clamped to 10; a lower value is kept
+    def test_max_iterations_clamped(self):
         answers = [self.openai_tool_calls(("get_date", {})) for _i in range(10)]
         with self.mock_http(*answers) as calls, \
                 self.assertRaisesRegex(UserError, "did not finish within 10 rounds"):

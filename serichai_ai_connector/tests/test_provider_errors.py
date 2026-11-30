@@ -29,8 +29,7 @@ class TestProviderErrors(AiConnectorCase):
     def _key(conn):
         return conn.sudo().api_key
 
-    # TC-050: refused key -> "not authorised", no retry (401 and 403)
-    # (401 already mapped by T010/TC-010; 403 and the no-retry check are new)
+    # Refused key -> "not authorised", no retry (401 and 403)
     def test_tc050_refused_key(self):
         for conn, _ok in self._kinds():
             for status in (401, 403):
@@ -46,7 +45,7 @@ class TestProviderErrors(AiConnectorCase):
                     self.assertEqual(len(calls), 1)
                     sleep.assert_not_called()
 
-    # TC-051: busy once, retried after retry-after, then answered
+    # Busy once, retried after retry-after, then answered
     def test_tc051_busy_then_ok(self):
         for conn, ok in self._kinds():
             with self.subTest(kind=conn.kind):
@@ -59,7 +58,7 @@ class TestProviderErrors(AiConnectorCase):
                 self.assertEqual(len(calls), 2)
                 sleep.assert_called_once_with(2.0)
 
-    # TC-052: busy twice -> "busy", exactly 2 calls
+    # Busy twice -> "busy", exactly 2 calls
     def test_tc052_busy_twice(self):
         for conn, _ok in self._kinds():
             with self.subTest(kind=conn.kind):
@@ -73,7 +72,7 @@ class TestProviderErrors(AiConnectorCase):
                 self.assertEqual(len(calls), 2)
                 self.assertEqual(sleep.call_count, 1)
 
-    # TC-053: timeout -> "within 15 seconds", sent with timeout=15, 1 call
+    # Timeout -> "within 15 seconds", sent with timeout=15, 1 call
     def test_tc053_timeout(self):
         for conn, _ok in self._kinds():
             conn.timeout = 15
@@ -89,7 +88,7 @@ class TestProviderErrors(AiConnectorCase):
                 sleep.assert_not_called()
                 self.assertIn("no answer within 15s", logs.output[0])
 
-    # TC-054: the key never appears in an exception message or a log record
+    # The key never appears in an exception message or a log record
     def test_tc054_key_never_leaks(self):
         for conn, _ok in self._kinds():
             key = self._key(conn)
@@ -118,7 +117,7 @@ class TestProviderErrors(AiConnectorCase):
                     with self.assertLogs(LOGGER, "DEBUG") as logs, \
                             self.mock_http(*items), \
                             self.assertRaises(UserError) as error:
-                        logging.getLogger(LOGGER).debug("TC-054 start")
+                        logging.getLogger(LOGGER).debug("start")
                         conn._run("hi")
                     message = str(error.exception)
                     self.assertNotIn(key, message)
@@ -135,9 +134,7 @@ class TestProviderErrors(AiConnectorCase):
                             any("key=***" in line for line in logs.output)
                         )
 
-    # TC-055: unreadable reply -> "unexpected answer"; no record changed
-    # (missing choices/content was already mapped by T010; the non-JSON
-    # reply is new)
+    # Unreadable reply -> "unexpected answer"; no record changed
     def test_tc055_unexpected_answer(self):
         tools = self.env.ref("serichai_ai_connector.post_message")
         for conn, _ok in self._kinds():
@@ -163,7 +160,7 @@ class TestProviderErrors(AiConnectorCase):
                     self.assertEqual(self.partner.message_ids, messages_before)
                     self.assertEqual(self.partner.write_date, write_date)
 
-    # TC-056: unreachable -> "could not be reached"
+    # Unreachable -> "could not be reached"
     def test_tc056_unreachable(self):
         for conn, _ok in self._kinds():
             with self.subTest(kind=conn.kind):
@@ -177,14 +174,14 @@ class TestProviderErrors(AiConnectorCase):
                 sleep.assert_not_called()
                 self.assertIn("unreachable: refused", logs.output[0])
 
-    # TC-057: retry wait bounds: 1 s without header, capped at the timeout
+    # Retry wait bounds: 1 s without header, capped at the timeout
     def test_tc057_retry_wait_bounds(self):
         for conn, ok in self._kinds():
             conn.timeout = 60
             for headers, expected in (
                 ({}, 1),
                 ({"retry-after": "999"}, 60),
-                # not in the TC: an HTTP-date (non-numeric) value waits 1 s
+                # an HTTP-date (non-numeric) value waits 1 s
                 ({"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}, 1),
             ):
                 with self.subTest(kind=conn.kind, headers=headers):
@@ -197,8 +194,7 @@ class TestProviderErrors(AiConnectorCase):
                     self.assertEqual(len(calls), 2)
                     sleep.assert_called_once_with(expected)
 
-    # Not in a TC: a 4xx other than 401/403/429 is not retried and gives the
-    # plain "rejected" message (contract #rejected).
+    # A 4xx other than 401/403/429 is not retried and gives "rejected"
     def test_rejected_not_retried(self):
         for conn, _ok in self._kinds():
             with self.subTest(kind=conn.kind):
@@ -219,9 +215,9 @@ class TestProviderErrors(AiConnectorCase):
                 sleep.assert_not_called()
                 self.assertIn("HTTP 404", logs.output[0])
 
-    # Review CR4: any other requests error (e.g. too many redirects, invalid
+    # Any other requests error (e.g. too many redirects, invalid
     # URL) is a plain "could not be reached", logged without the key
-    def test_review_cr4_other_request_errors(self):
+    def test_other_request_errors(self):
         for conn, _ok in self._kinds():
             key = self._key(conn)
             for error in (
@@ -243,9 +239,9 @@ class TestProviderErrors(AiConnectorCase):
                     for line in logs.output:
                         self.assertNotIn(key, line)
 
-    # Review CR8 / QE3: malformed 200 answers (message null or a string,
+    # Malformed 200 answers (message null or a string,
     # usage not an object) give "unexpected answer", not a raw error
-    def test_review_cr8_qe3_malformed_answers(self):
+    def test_malformed_answers(self):
         openai = self.openai_text("hi").json()
         anthropic = self.anthropic_text("hi").json()
         cases = []
@@ -271,9 +267,9 @@ class TestProviderErrors(AiConnectorCase):
                 self.assertIn("unexpected answer", str(error.exception))
                 self.assertEqual(len(calls), 1)
 
-    # Review QE2: the key is scrubbed before the provider text is cut, so a
-    # key crossing the cut point never leaks in part (NFR-001)
-    def test_review_qe2_scrub_before_truncate(self):
+    # The key is scrubbed before the provider text is cut, so a
+    # key crossing the cut point never leaks in part
+    def test_scrub_before_truncate(self):
         for conn, _ok in self._kinds():
             key = self._key(conn)
             part = key[:6]
@@ -299,9 +295,9 @@ class TestProviderErrors(AiConnectorCase):
                     for line in logs.output:
                         self.assertNotIn(part, line)
 
-    # Review QE5: redirects are not followed (the key is never forwarded to
+    # Redirects are not followed (the key is never forwarded to
     # another host); a 3xx answer is a plain error, not retried
-    def test_review_qe5_redirect_refused(self):
+    def test_redirect_refused(self):
         for conn, _ok in self._kinds():
             for status in (301, 302, 307, 308):
                 with self.subTest(kind=conn.kind, status=status):

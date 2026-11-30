@@ -16,7 +16,7 @@ class TestAnthropicClient(AiConnectorCase):
         cls.tool_date = cls.env.ref("serichai_ai_connector.current_date")
         cls.tool_post = cls.env.ref("serichai_ai_connector.post_message")
 
-    # TC-040: request shape for Claude
+    # Request shape for Claude
     def test_tc040_request_shape(self):
         with self.mock_http(self.anthropic_text("hello")) as calls:
             self.connection_anthropic._run(
@@ -39,7 +39,7 @@ class TestAnthropicClient(AiConnectorCase):
         self.assertEqual(tool["description"], "Get the current date.")
         self.assertEqual(tool["input_schema"]["type"], "object")
 
-    # TC-041: text blocks are joined, thinking ignored, usage mapped
+    # Text blocks are joined, thinking ignored, usage mapped
     def test_tc041_response_normalised(self):
         with self.mock_http(
             self.anthropic_text(
@@ -53,7 +53,7 @@ class TestAnthropicClient(AiConnectorCase):
         self.assertEqual((prompt_tokens, completion_tokens), (5, 2))
         self.assertEqual(rounds, 1)
 
-    # TC-042: round-1 blocks (incl. thinking) are replayed verbatim; all tool
+    # Round-1 blocks (incl. thinking) are replayed verbatim; all tool
     # results go in one user message, the failing one flagged is_error
     def test_tc042_replay_with_thinking(self):
         round_1 = self.anthropic_tool_use(
@@ -79,7 +79,7 @@ class TestAnthropicClient(AiConnectorCase):
         self.assertIs(results[1]["is_error"], True)
         self.assertEqual(json.loads(results[1]["content"])["type"], "ValueError")
 
-    # TC-043: a refusal is returned as the answer, never raised
+    # A refusal is returned as the answer, never raised
     def test_tc043_refusal(self):
         with self.mock_http(
             self.anthropic_text("I can't help", stop_reason="refusal")
@@ -90,8 +90,8 @@ class TestAnthropicClient(AiConnectorCase):
             answer, *_ = self.connection_anthropic._run("x")
         self.assertEqual(answer, "The AI declined to answer.")
 
-    # Review CR5: null token counts are read as 0, never crash the run
-    def test_review_cr5_null_usage(self):
+    # Null token counts are read as 0, never crash the run
+    def test_null_usage(self):
         response = self.anthropic_text("hi")
         body = response.json()
         body["usage"] = {"input_tokens": None, "output_tokens": None}
@@ -99,10 +99,10 @@ class TestAnthropicClient(AiConnectorCase):
             result = self.connection_anthropic._run("hi")
         self.assertEqual(result, ("hi", 0, 0, 1))
 
-    # Review CR9: an empty assistant message in the history (no text, no tool
+    # An empty assistant message in the history (no text, no tool
     # calls) is sent as a placeholder text block, never as empty content, so
     # user/assistant turns still alternate
-    def test_review_cr9_empty_assistant_history(self):
+    def test_empty_assistant_history(self):
         history = [
             {"role": "user", "content": "earlier question"},
             {"role": "assistant", "content": "", "tool_calls": []},

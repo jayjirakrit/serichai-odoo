@@ -1,8 +1,7 @@
 # Copyright 2026 Dixmit
 # Copyright 2026 Serichai
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-# AiConnectionClient copied from OCA ai_connection client.py (commit aaa33af),
-# plus the HTTP helpers shared by the provider clients.
+# AiConnectionClient copied from OCA ai_connection (commit aaa33af).
 
 import logging
 import time
@@ -13,42 +12,29 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
-# Busy or overloaded provider: retried exactly once (FR-012, NFR-004).
+# Busy or overloaded provider: retried once.
 RETRY_STATUS = {429, 500, 502, 503, 504, 529}
 
 JSON_SCHEMA_TYPES = {
     "string", "number", "integer", "boolean", "object", "array", "null"
 }
-# @aitool authors may write these; providers reject them (EC-3, R8).
+# Types @aitool allows but providers reject.
 SCHEMA_TYPE_FORMATS = {"date": "date", "datetime": "date-time"}
 
 
 class AiConnectionClient:
     def __init__(self, connection, tools):
-        # sudo'ed ai.connection: gives the client url/model/api_key, which are
-        # admin-only fields. The client never returns them to the caller.
+        # sudo'ed connection: url/model/api_key are admin-only fields.
         self.connection = connection
         self.tools = tools
         self._ = connection.env._
 
     def handle_message(self, messages=None, **kwargs):
-        """Handle a message from the AI system.
-        Will return a dict with the following information:
-        {
-            "message": "",
-            "tool_calls": [
-                {
-                    "name": "",
-                    "arguments": {},
-                }
-            ]
-        }
-        """
+        """Return ``{"message", "tool_calls", "usage"}``."""
         raise NotImplementedError("Subclasses must implement this method")
 
     def _check_settings(self, require_key):
-        """Return the connection, or raise a UserError naming the first
-        missing setting (EC-4). Runs before any HTTP call."""
+        """Raise a UserError naming the first missing setting."""
         connection = self.connection
         missing = None
         if not connection.url:
@@ -68,8 +54,7 @@ class AiConnectionClient:
         return connection
 
     def _tool_schema(self, tool):
-        """Return ``{"name", "description", "parameters"}`` for an ai.tool,
-        with invalid JSON-Schema types fixed (FR-010, EC-3)."""
+        """Provider-neutral tool definition with schema types fixed."""
         definition = tool._get_tool_definition()
         return {
             "name": definition["name"],
@@ -78,9 +63,8 @@ class AiConnectionClient:
         }
 
     def _fix_schema(self, schema):
-        """Copy of ``schema`` where unknown types in it and in its nested
-        ``properties``/``items`` become ``string`` (``date``/``datetime``
-        keep their meaning as a ``format``). The input is not modified."""
+        """Copy of ``schema`` with unknown types turned into ``string``
+        (``date``/``datetime`` kept as a ``format``)."""
         if not isinstance(schema, dict):
             return schema
         fixed = dict(schema)
@@ -105,15 +89,13 @@ class AiConnectionClient:
         return UserError(self._("The AI service returned an unexpected answer."))
 
     def _post(self, url, headers, payload):
-        """POST ``payload`` and return the decoded JSON answer, or raise a
-        plain ``UserError`` (FR-011..014). Messages and log lines never
-        contain the key (NFR-001): only scrubbed provider text is used."""
+        """POST and return the JSON answer, or raise a plain UserError.
+        The key never appears in a message or log line."""
         connection = self.connection
         for attempt in (1, 2):
             try:
                 with requests.Session() as session:
-                    # Never follow a redirect: it would forward the key to
-                    # another address (NFR-001).
+                    # No redirects: they would forward the key elsewhere.
                     response = session.post(
                         url,
                         json=payload,
@@ -140,7 +122,7 @@ class AiConnectionClient:
                     self._("The AI service could not be reached.")
                 ) from None
             except requests.RequestException as error:
-                # Anything else requests raises (invalid URL, bad answer...).
+                # Invalid URL, broken answer, ...
                 _logger.warning(
                     "AI %s: request failed: %s",
                     connection.name, self._scrub(str(error)),
@@ -194,8 +176,7 @@ class AiConnectionClient:
                 raise self._unexpected() from None
 
     def _retry_after(self, response):
-        """Seconds to wait before the retry: the provider's ``retry-after``
-        (in seconds), else 1, never more than the connection timeout."""
+        """``retry-after`` seconds, else 1, capped at the timeout."""
         try:
             seconds = float(response.headers.get("retry-after", 1))
         except ValueError:  # HTTP-date form: not worth parsing
@@ -203,9 +184,7 @@ class AiConnectionClient:
         return min(max(seconds, 0), self.connection.timeout)
 
     def _error_detail(self, response):
-        """Provider's error text, key scrubbed: ``error.message`` of the JSON
-        body (OpenAI and Claude shapes), else the start of the raw body. The
-        key is scrubbed before the cut, so no part of it can remain."""
+        """Provider error text; scrubbed before truncating."""
         try:
             error = response.json().get("error")
         except (ValueError, AttributeError):
@@ -215,7 +194,7 @@ class AiConnectionClient:
         return self._scrub(response.text)[:200] or str(response.status_code)
 
     def _scrub(self, text):
-        """``text`` with the access key replaced by ``***`` (NFR-001)."""
+        """Replace the access key with ``***``."""
         key = self.connection.api_key
         if key and text:
             text = text.replace(key, "***")

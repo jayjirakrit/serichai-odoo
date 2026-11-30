@@ -35,10 +35,7 @@ class AiTool(models.Model):
     )
 
     def _get_model_name(self):
-        # Serichai: sudo because ir.model is readable by administrators only,
-        # while tools run as the calling user (ai.connection._run_ai) and any
-        # internal user may use them. Only the technical model name is read;
-        # the tool itself still runs with the user's rights.
+        # sudo: ir.model is admin-only; the tool itself runs as the user.
         return self.sudo().model_id.model
 
     def _get_tool_definition(self):
@@ -57,7 +54,7 @@ class AiTool(models.Model):
         },
     )
     def _ai_get_date(self):
-        # The user's local date, not the server's (UTC) date.
+        # User's local date, not the server's UTC date.
         return {"date": fields.Date.context_today(self).isoformat()}
 
     @aitool(
@@ -74,10 +71,7 @@ class AiTool(models.Model):
         return {}
 
     def _ai_post_message_parse_body(self, message):
-        """
-        Using markdown library if available to convert markdown to html,
-        otherwise using plaintext2html as fallback
-        """
+        """Markdown to sanitized HTML; plain text if markdown is missing."""
         if markdown:
             return html_sanitize(markdown.markdown(message))
         return plaintext2html(message)

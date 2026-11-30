@@ -17,7 +17,7 @@ class TestOpenAIClient(AiConnectorCase):
         super().setUpClass()
         cls.tool_date = cls.env.ref("serichai_ai_connector.current_date")
 
-    # TC-030: request shape for an OpenAI-compatible service
+    # Request shape for an OpenAI-compatible service
     def test_tc030_request_shape(self):
         with self.mock_http(self.openai_text("hello")) as calls:
             self.connection_openai._run("hi", system_prompt="s", tools=self.tool_date)
@@ -42,7 +42,7 @@ class TestOpenAIClient(AiConnectorCase):
         self.assertEqual(tool["function"]["description"], "Get the current date.")
         self.assertEqual(tool["function"]["parameters"]["type"], "object")
 
-    # TC-031: tool calls are normalised (arguments decoded, also inside message)
+    # Tool calls are normalised (arguments decoded, also inside message)
     def test_tc031_response_normalised(self):
         client = self.connection_openai._get_client_openai(self.tool_date)
         with self.mock_http(
@@ -63,7 +63,7 @@ class TestOpenAIClient(AiConnectorCase):
             response["usage"], {"prompt_tokens": 11, "completion_tokens": 4}
         )
 
-    # TC-032: the second request replays the tool call and its reply
+    # The second request replays the tool call and its reply
     def test_tc032_replay(self):
         with self.mock_http(
             self.openai_tool_calls(("get_date", {})), self.openai_text("ok")
@@ -86,7 +86,7 @@ class TestOpenAIClient(AiConnectorCase):
         self.assertEqual(tool_reply["tool_call_id"], "call_1")
         self.assertIn("date", json.loads(tool_reply["content"]))
 
-    # TC-033: invalid JSON-Schema types in a tool schema are fixed
+    # Invalid JSON-Schema types in a tool schema are fixed
     def test_tc033_schema_fix(self):
         schema = {
             "type": "object",
@@ -138,7 +138,7 @@ class TestOpenAIClient(AiConnectorCase):
         # the tool's own schema is not modified
         self.assertEqual(schema["properties"]["day"], {"type": "date"})
 
-    # TC-034: the official OpenAI host gets max_completion_tokens, no temperature
+    # The official OpenAI host gets max_completion_tokens, no temperature
     def test_tc034_official_openai_host(self):
         self.connection_openai.url = "https://api.openai.com/v1"
         with self.mock_http(self.openai_text("hello")) as calls:
@@ -148,7 +148,7 @@ class TestOpenAIClient(AiConnectorCase):
         self.assertNotIn("max_tokens", body)
         self.assertNotIn("temperature", body)
 
-    # TC-035: unparsable tool arguments are answered with a TypeError reply
+    # Unparsable tool arguments are answered with a TypeError reply
     def test_tc035_bad_tool_arguments(self):
         with self.mock_http(
             self.openai_tool_calls(("get_date", "{not json")), self.openai_text("ok")
@@ -164,7 +164,7 @@ class TestOpenAIClient(AiConnectorCase):
             assistant["tool_calls"][0]["function"]["arguments"], "{not json"
         )
 
-    # TC-036: attachments are refused before any HTTP call
+    # Attachments are refused before any HTTP call
     def test_tc036_attachments_refused(self):
         attachment = self.env["ir.attachment"].create(
             {"name": "note.txt", "raw": b"hello", "mimetype": "text/plain"}
@@ -174,8 +174,8 @@ class TestOpenAIClient(AiConnectorCase):
             self.connection_openai._run("x", attachments=attachment)
         self.assertEqual(len(calls), 0)
 
-    # Review CR5: null token counts are read as 0, never crash the run
-    def test_review_cr5_null_usage(self):
+    # Null token counts are read as 0, never crash the run
+    def test_null_usage(self):
         response = self.openai_text("hi")
         body = response.json()
         body["usage"] = {"prompt_tokens": None, "completion_tokens": None}
@@ -183,9 +183,9 @@ class TestOpenAIClient(AiConnectorCase):
             result = self.connection_openai._run("hi")
         self.assertEqual(result, ("hi", 0, 0, 1))
 
-    # Review CR6: empty or null tool arguments mean "no arguments" ({}), so
-    # the tool runs; only a non-empty unparsable string stays raw (TC-035)
-    def test_review_cr6_empty_tool_arguments(self):
+    # Empty or null tool arguments mean "no arguments" ({}), so
+    # the tool runs; only a non-empty unparsable string stays raw
+    def test_empty_tool_arguments(self):
         for raw in ("", "null", None):
             response = self.openai_tool_calls(("get_date", "{}"))
             body = response.json()
@@ -200,9 +200,8 @@ class TestOpenAIClient(AiConnectorCase):
                 replies = [m for m in calls[1].json["messages"] if m["role"] == "tool"]
                 self.assertIn("date", json.loads(replies[0]["content"]))
 
-    # Review QE1: an OpenAI refusal (refusal text, null content) is the answer
-    # (EC-1 / FR-014)
-    def test_review_qe1_refusal(self):
+    # An OpenAI refusal (refusal text, null content) is the answer
+    def test_refusal(self):
         response = self.openai_text(None)
         body = response.json()
         body["choices"][0]["message"]["refusal"] = "I can't help with that."

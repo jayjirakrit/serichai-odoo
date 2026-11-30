@@ -14,7 +14,7 @@ class OpenAICompatClient(AiConnectionClient):
     self-hosted servers)."""
 
     def handle_message(self, messages=None, temperature=None, **kwargs):
-        connection = self._check_settings(require_key=False)  # EC-6: key optional
+        connection = self._check_settings(require_key=False)  # self-hosted: no key
         payload = {
             "model": connection.model,
             "messages": [self._wire(message) for message in messages or []],
@@ -22,8 +22,7 @@ class OpenAICompatClient(AiConnectionClient):
         if self.tools:
             payload["tools"] = [self._wire_tool(tool) for tool in self.tools]
         if urlparse(connection.url).hostname == OPENAI_HOST:
-            # The official API rejects max_tokens and sampling parameters on
-            # current models (R6).
+            # The official API rejects max_tokens and temperature.
             payload["max_completion_tokens"] = connection.max_tokens
         else:
             payload["max_tokens"] = connection.max_tokens
@@ -42,10 +41,9 @@ class OpenAICompatClient(AiConnectionClient):
                 }
                 for call in answer.get("tool_calls") or []
             ]
-            # A refusal comes with null content: it is the answer (EC-1).
+            # A refusal has null content; its text is the answer.
             content = answer.get("content") or answer.get("refusal") or ""
             usage = data.get("usage") or {}
-            # Null token counts (some compatible services) count as 0.
             usage = {
                 "prompt_tokens": int(usage.get("prompt_tokens") or 0),
                 "completion_tokens": int(usage.get("completion_tokens") or 0),
@@ -87,9 +85,8 @@ class OpenAICompatClient(AiConnectionClient):
         return {"type": "function", "function": self._tool_schema(tool)}
 
     def _parse_arguments(self, arguments):
-        """JSON-decode tool arguments; empty or null arguments mean none
-        (``{}``). A non-empty unparsable string is kept raw, so the loop
-        answers the call with an error (EC-5)."""
+        """Empty or null arguments mean ``{}``; invalid JSON is kept raw so the
+        tool call fails and the AI is told."""
         if not arguments:
             return {}
         try:
