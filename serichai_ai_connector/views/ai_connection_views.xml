@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Dixmit
+     Copyright 2026 Serichai
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+     Copied from OCA ai_connection / ai_tool (commit aaa33af), re-ided. -->
+<odoo>
+    <record id="ai_connection_view_form" model="ir.ui.view">
+        <field name="name">ai.connection.view.form</field>
+        <field name="model">ai.connection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" type="object"
+                            string="Test connection" class="btn-primary"
+                            groups="base.group_system"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <field name="name"/>
+                        <field name="kind"/>
+                    </group>
+                    <group groups="base.group_system">
+                        <group>
+                            <field name="url" required="1"/>
+                            <field name="model" required="1"/>
+                            <field name="api_key_input" password="True"
+                                   placeholder="Enter a new key to replace the saved one"/>
+                            <field name="api_key_set"/>
+                            <button name="action_clear_api_key" type="object"
+                                    string="Remove key" class="btn-link"
+                                    invisible="not api_key_set"/>
+                        </group>
+                        <group>
+                            <field name="timeout"/>
+                            <field name="max_tokens"/>
+                            <field name="temperature" invisible="kind == 'anthropic'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ai_connection_view_list" model="ir.ui.view">
+        <field name="name">ai.connection.view.list</field>
+        <field name="model">ai.connection</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="kind"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ai_connection_view_search" model="ir.ui.view">
+        <field name="name">ai.connection.view.search</field>
+        <field name="model">ai.connection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="kind"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="ai_connection_action" model="ir.actions.act_window">
+        <field name="name">AI Connections</field>
+        <field name="res_model">ai.connection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="ai_connector_menu_root" name="AI" parent="base.menu_custom"
+              sequence="15" groups="base.group_system"/>
+    <menuitem id="ai_connection_menu" name="AI Connections" parent="ai_connector_menu_root"
+              action="ai_connection_action" sequence="16"/>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Serichai
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ai.connector</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='integration']" position="after">
+                <block title="AI Connector" id="ai_connector" groups="base.group_system">
+                    <setting id="ai_connector_connections" class="col-lg-12"
+                             string="AI Connections"
+                             help="Providers the ERP may use. Open a line to change its key or test it.">
+                        <field name="ai_connection_ids" nolabel="1">
+                            <list delete="0">
+                                <field name="name"/>
+                                <field name="kind"/>
+                                <field name="url"/>
+                                <field name="model"/>
+                                <field name="api_key_set"/>
+                            </list>
+                        </field>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

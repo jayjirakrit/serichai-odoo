@@ -1,0 +1,313 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* serichai_ai_connector
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 17:33+0000\n"
+"PO-Revision-Date: 2026-11-30 17:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: serichai_ai_connector
+#: model:ir.ui.menu,name:serichai_ai_connector.ai_connector_menu_root
+msgid "AI"
+msgstr "AI"
+
+#. module: serichai_ai_connector
+#: model:ir.model,name:serichai_ai_connector.model_ai_connection
+msgid "AI Connection"
+msgstr "การเชื่อมต่อ AI"
+
+#. module: serichai_ai_connector
+#: model:ir.actions.act_window,name:serichai_ai_connector.ai_connection_action
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_res_config_settings__ai_connection_ids
+#: model:ir.ui.menu,name:serichai_ai_connector.ai_connection_menu
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.res_config_settings_view_form
+msgid "AI Connections"
+msgstr "การเชื่อมต่อ AI"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.res_config_settings_view_form
+msgid "AI Connector"
+msgstr "ตัวเชื่อมต่อ AI"
+
+#. module: serichai_ai_connector
+#: model:ir.model,name:serichai_ai_connector.model_ai_tool
+msgid "AI Tool"
+msgstr "เครื่องมือ AI"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "AI connection %(name)s has no %(setting)s."
+msgstr "การเชื่อมต่อ AI %(name)s ไม่มี%(setting)s"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__api_key_input
+msgid "Access Key"
+msgstr "คีย์การเข้าถึง"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__active
+msgid "Active"
+msgstr "เปิดใช้งาน"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.ai_connection_view_form
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.ai_connection_view_search
+msgid "Archived"
+msgstr "เก็บถาวรแล้ว"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields.selection,name:serichai_ai_connector.selection__ai_connection__kind__anthropic
+msgid "Claude"
+msgstr "Claude"
+
+#. module: serichai_ai_connector
+#: model:ir.model,name:serichai_ai_connector.model_res_config_settings
+msgid "Config Settings"
+msgstr "ตั้งค่าการกำหนดค่า"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/models/ai_connection.py:0
+msgid "Connection to %(model)s works."
+msgstr "เชื่อมต่อกับ %(model)s ได้สำเร็จ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__create_uid
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__create_uid
+msgid "Created by"
+msgstr "สร้างโดย"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__create_date
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__create_date
+msgid "Created on"
+msgstr "สร้างเมื่อ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__description
+msgid "Description"
+msgstr "คำอธิบาย"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__display_name
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__display_name
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "แสดงชื่อ"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.ai_connection_view_form
+msgid "Enter a new key to replace the saved one"
+msgstr "ป้อนคีย์ใหม่เพื่อแทนที่คีย์ที่บันทึกไว้"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__function_name
+msgid "Function Name"
+msgstr "ชื่อฟังก์ชัน"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields.selection,name:serichai_ai_connector.selection__ai_tool__kind__generic
+msgid "Generic"
+msgstr "ทั่วไป"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields.selection,name:serichai_ai_connector.selection__ai_tool__kind__generic_model
+msgid "Generic but requires a record to work"
+msgstr "ทั่วไป แต่ต้องมีเรคคอร์ดจึงจะทำงานได้"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__id
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__id
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_res_config_settings__id
+msgid "ID"
+msgstr "ไอดี"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__api_key_set
+msgid "Key saved"
+msgstr "บันทึกคีย์แล้ว"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__kind
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__kind
+msgid "Kind"
+msgstr "ประเภท"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__write_uid
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__write_uid
+msgid "Last Updated by"
+msgstr "อัปเดตครั้งล่าสุดโดย"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__write_date
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__write_date
+msgid "Last Updated on"
+msgstr "อัปเดตครั้งล่าสุดเมื่อ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__max_tokens
+msgid "Maximum Answer Length"
+msgstr "ความยาวคำตอบสูงสุด"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__model
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__model_id
+msgid "Model"
+msgstr "โมเดล"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__name
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_tool__name
+msgid "Name"
+msgstr "ชื่อ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields.selection,name:serichai_ai_connector.selection__ai_connection__kind__openai
+msgid "OpenAI-compatible"
+msgstr "รองรับ OpenAI"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.res_config_settings_view_form
+msgid "Providers the ERP may use. Open a line to change its key or test it."
+msgstr ""
+"ผู้ให้บริการที่ ERP ใช้งานได้ "
+"เปิดรายการเพื่อเปลี่ยนคีย์หรือทดสอบการเชื่อมต่อ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields.selection,name:serichai_ai_connector.selection__ai_tool__kind__record
+msgid "Record"
+msgstr "เรคคอร์ด"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.ai_connection_view_form
+msgid "Remove key"
+msgstr "ลบคีย์"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,help:serichai_ai_connector.field_ai_connection__timeout
+msgid "Seconds to wait for the AI service."
+msgstr "จำนวนวินาทีที่รอการตอบกลับจากบริการ AI"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__url
+msgid "Service Address"
+msgstr "ที่อยู่บริการ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__api_key
+msgid "Stored Access Key"
+msgstr "คีย์การเข้าถึงที่บันทึกไว้"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__temperature
+msgid "Temperature"
+msgstr "ค่าความสร้างสรรค์ (Temperature)"
+
+#. module: serichai_ai_connector
+#: model_terms:ir.ui.view,arch_db:serichai_ai_connector.ai_connection_view_form
+msgid "Test connection"
+msgstr "ทดสอบการเชื่อมต่อ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid ""
+"The AI connection %(name)s is not authorised. Contact an administrator."
+msgstr "การเชื่อมต่อ AI %(name)s ไม่ได้รับอนุญาต กรุณาติดต่อผู้ดูแลระบบ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/anthropic.py:0
+msgid "The AI declined to answer."
+msgstr "AI ปฏิเสธที่จะตอบ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/models/ai_connection.py:0
+msgid "The AI request did not finish within %(max)s rounds."
+msgstr "คำขอ AI ไม่เสร็จสิ้นภายใน %(max)s รอบ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid ""
+"The AI service answered with a redirect (HTTP %(status)s). Check the service"
+" address."
+msgstr "บริการ AI ตอบกลับด้วยการเปลี่ยนเส้นทาง (HTTP %(status)s) กรุณาตรวจสอบที่อยู่บริการ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "The AI service could not be reached."
+msgstr "ไม่สามารถติดต่อบริการ AI ได้"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "The AI service did not answer within %(seconds)s seconds."
+msgstr "บริการ AI ไม่ตอบกลับภายใน %(seconds)s วินาที"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "The AI service is busy. Try again later."
+msgstr "บริการ AI ไม่ว่าง กรุณาลองใหม่ภายหลัง"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "The AI service rejected the request: %(detail)s"
+msgstr "บริการ AI ปฏิเสธคำขอ: %(detail)s"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "The AI service returned an unexpected answer."
+msgstr "บริการ AI ส่งคำตอบที่ไม่คาดคิดกลับมา"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/models/ai_connection.py:0
+msgid "The timeout and the maximum answer length must be greater than zero."
+msgstr "เวลารอและความยาวคำตอบสูงสุดต้องมากกว่าศูนย์"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/models/ai_connection.py:0
+msgid "This AI connection does not support attachments."
+msgstr "การเชื่อมต่อ AI นี้ไม่รองรับไฟล์แนบ"
+
+#. module: serichai_ai_connector
+#: model:ir.model.fields,field_description:serichai_ai_connector.field_ai_connection__timeout
+msgid "Timeout"
+msgstr "เวลารอ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "access key"
+msgstr "คีย์การเข้าถึง"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "address"
+msgstr "ที่อยู่บริการ"
+
+#. module: serichai_ai_connector
+#. odoo-python
+#: code:addons/serichai_ai_connector/clients/base.py:0
+msgid "model"
+msgstr "โมเดล"
