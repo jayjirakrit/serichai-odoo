@@ -4,3 +4,4 @@
 from . import ai_tool
 from . import ai_connection
 from . import res_config_settings
+from . import ai_prototype

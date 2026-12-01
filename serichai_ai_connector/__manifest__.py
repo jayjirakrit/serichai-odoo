@@ -10,7 +10,7 @@
     "category": "Technical",
     "license": "AGPL-3",
     "author": "Serichai, Dixmit, Odoo Community Association (OCA)",
-    "depends": ["mail", "base_setup"],
+    "depends": ["mail", "base_setup", "project"],
     "excludes": ["ai_connection", "ai_tool"],
     "external_dependencies": {"python": ["requests"]},
     "data": [
@@ -18,6 +18,7 @@
         "data/ai_tool_data.xml",
         "views/ai_connection_views.xml",
         "views/res_config_settings_views.xml",
+        "views/ai_prototype_views.xml",
     ],
     "installable": True,
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PROTOTYPE (testing only) -->
+<odoo>
+    <record id="ai_summary_wizard_form" model="ir.ui.view">
+        <field name="name">ai.summary.wizard.form</field>
+        <field name="model">ai.summary.wizard</field>
+        <field name="arch" type="xml">
+            <form string="AI Summary" create="0" edit="0">
+                <sheet>
+                    <h2><field name="title"/></h2>
+                    <field name="summary" nolabel="1"/>
+                    <field name="usage" class="text-muted"/>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_task_kanban_ai_summary" model="ir.ui.view">
+        <field name="name">project.task.kanban.ai.summary</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <kanban position="inside">
+                <header>
+                    <button name="action_ai_summarize_project_tasks" type="object"
+                            string="AI Summary" display="always"
+                            class="btn-secondary" icon="fa-magic"/>
+                </header>
+            </kanban>
+        </field>
+    </record>
+</odoo>

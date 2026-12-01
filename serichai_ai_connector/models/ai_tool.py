@@ -70,6 +70,47 @@ class AiTool(models.Model):
         record.message_post(body=self._ai_post_message_parse_body(message))
         return {}
 
+    # PROTOTYPE (testing only): needs the `project` addon at call time, not at
+    # install time, so the manifest is unchanged. `record` is a project.project.
+    @aitool(
+        input_schema={
+            "limit": {
+                "type": "integer",
+                "description": "Maximum number of tasks to return (default 100).",
+            },
+        },
+        output_schema={
+            "project": {"type": "string"},
+            "task_count": {"type": "integer"},
+            "tasks": {"type": "array"},
+        },
+    )
+    def _ai_get_project_tasks(self, limit=100, record=None, **kwargs):
+        if not record or not record.exists() or record._name != "project.project":
+            raise ValueError("A project record is required")
+        limit = max(1, min(int(limit or 100), 200))
+        # Runs as the current user: record rules apply.
+        tasks = self.env["project.task"].search(
+            [("project_id", "=", record.id)], limit=limit
+        )
+        return {
+            "project": record.display_name,
+            "task_count": len(tasks),
+            "tasks": [
+                {
+                    "name": task.name,
+                    "stage": task.stage_id.name or "",
+                    "state": task.state,
+                    "assignees": task.user_ids.mapped("name"),
+                    "deadline": task.date_deadline.isoformat()
+                    if task.date_deadline
+                    else None,
+                    "priority": task.priority,
+                }
+                for task in tasks
+            ],
+        }
+
     def _ai_post_message_parse_body(self, message):
         """Markdown to sanitized HTML; plain text if markdown is missing."""
         if markdown:
