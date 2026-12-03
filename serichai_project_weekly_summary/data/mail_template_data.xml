@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_weekly_summary" model="mail.template">
+        <field name="name">Weekly Project Summary Email Template</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="use_default_to" eval="False"/>
+        <field name="subject">สรุปงานประจำสัปดาห์: {{ object.name }}</field>
+        <field name="body_html" type="html">
+<t t-set="s" t-value="ctx['weekly_summary']"/>
+<t t-set="today" t-value="s['data']['today']"/>
+<t t-set="overdue" t-value="len([t for t in s['data']['tasks'] if t['deadline'] and str(t['deadline'])[:10] &lt; today])"/>
+<table width="640" cellspacing="0" cellpadding="0" style="max-width:100%;background:#fff;border:1px solid #d1d5db;border-radius:8px;overflow:hidden;font-family:Sarabun,Tahoma,sans-serif;margin:0 auto">
+<tr><td style="background:#1e3a5f;padding:18px 20px;color:#fff">
+    <div style="font-size:12px;opacity:.8">Serichai Group · สรุปงานประจำสัปดาห์</div>
+    <div style="font-size:20px;font-weight:bold;margin-top:4px"><t t-out="object.name"/></div>
+    <div style="font-size:12px;opacity:.8;margin-top:4px">จัดทำเมื่อ: <t t-out="today"/></div>
+</td></tr>
+<t t-if="s['ai']">
+<tr><td t-attf-style="background:{{ {'on_track': '#16a34a', 'at_risk': '#d97706', 'late': '#dc2626'}[s['ai']['status']] }};color:#fff;padding:10px 20px;font-weight:bold;font-size:15px">สถานะโครงการ: <t t-out="s['ai']['status_label']"/></td></tr>
+<tr><td style="padding:16px 20px 4px">
+    <table width="100%" cellspacing="0" cellpadding="0"><tr>
+        <td align="center" style="padding:12px 4px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px"><div style="font-size:26px;font-weight:bold;color:#1f2937"><t t-out="s['data']['total']"/></div><div style="font-size:11px;color:#6b7280">งานที่ยังไม่เสร็จ</div></td>
+        <td width="8"></td>
+        <td align="center" style="padding:12px 4px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px"><div style="font-size:26px;font-weight:bold;color:#dc2626"><t t-out="overdue"/></div><div style="font-size:11px;color:#6b7280">เกินกำหนด</div></td>
+    </tr></table>
+</td></tr>
+<tr><td style="padding:12px 20px 4px;font-size:14px;color:#1f2937;line-height:1.6"><div style="white-space:pre-wrap" t-out="s['ai']['text']"/></td></tr>
+</t>
+<tr t-else=""><td style="padding:14px 20px 0"><div style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:10px 14px;border-radius:6px;font-size:13px" t-out="s['note']"/></td></tr>
+<tr><td style="padding:14px 20px 4px;font-size:16px;font-weight:bold;color:#1f2937">งานที่ยังไม่เสร็จ (ณ <t t-out="today"/>)</td></tr>
+<tr t-if="s['data']['truncated']"><td style="padding:0 20px 4px;font-size:12px;color:#92400e">แสดง <t t-out="len(s['data']['tasks'])"/> งานแรกจากทั้งหมด <t t-out="s['data']['total']"/> งาน</td></tr>
+<tr><td>
+<t t-foreach="s['stages'].items()" t-as="stage">
+    <table width="100%" cellspacing="0" cellpadding="0">
+        <tr><td colspan="4" style="padding:14px 20px 6px;font-size:14px;font-weight:bold;color:#1f2937;border-top:1px solid #e5e7eb"><t t-out="stage[0]"/> <span style="font-weight:normal;color:#6b7280">(<t t-out="len(stage[1])"/>)</span></td></tr>
+        <tr style="background:#f3f4f6;font-size:11px;color:#6b7280"><td style="padding:4px 20px">งาน</td><td style="padding:4px 6px">ความสำคัญ</td><td style="padding:4px 6px">กำหนดส่ง</td><td style="padding:4px 20px 4px 6px">อัปเดตล่าสุด</td></tr>
+        <tr t-foreach="stage[1]" t-as="task" style="font-size:13px;border-bottom:1px solid #f3f4f6">
+            <td style="padding:7px 20px;color:#111827"><t t-out="task['name']"/>
+                <span t-if="task['deadline'] and str(task['deadline'])[:10] &lt; today" style="background:#fee2e2;color:#b91c1c;font-size:10px;padding:1px 6px;border-radius:8px">เกินกำหนด</span></td>
+            <td t-if="task['priority'] == '1'" style="padding:7px 6px;color:#dc2626">● สูง</td>
+            <td t-else="" style="padding:7px 6px;color:#6b7280">● ปกติ</td>
+            <td t-if="task['deadline']" style="padding:7px 6px;white-space:nowrap" t-out="task['deadline']" t-options="{'widget': 'date'}"/>
+            <td t-else="" style="padding:7px 6px">-</td>
+            <td style="padding:7px 20px 7px 6px;color:#6b7280;white-space:nowrap" t-out="task['updated']" t-options="{'widget': 'date'}"/>
+        </tr>
+    </table>
+</t>
+</td></tr>
+<tr><td style="padding:14px 20px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:11px;color:#6b7280;line-height:1.5">อีเมลนี้สร้างโดยระบบ Serichai ERP ทุกวันจันทร์ 08:00 น. · การวิเคราะห์โดย AI อาจคลาดเคลื่อน โปรดตรวจสอบกับรายการงาน · ไม่รวมรายละเอียดงานและข้อมูลลับ</td></tr>
+</table>
+        </field>
+    </record>
+</odoo>

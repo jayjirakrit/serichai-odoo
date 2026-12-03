@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ai_tool_task_summary" model="ai.tool">
+        <field name="name">get_project_task_summary</field>
+        <field name="description">Open tasks of the project (name, stage, priority, deadline, last update, properties) and today's date.</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="function_name">_ai_get_task_summary</field>
+        <field name="kind">record</field>
+    </record>
+</odoo>
