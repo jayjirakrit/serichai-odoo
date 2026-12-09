@@ -1,5 +1,5 @@
 {
-    'name': 'Serichai Project Weekly AI Summary',
+    'name': 'Serichai Project AI',
     'summary': 'Weekly AI-analysed project status email to selected recipients',
     'version': '19.0.1.0.0',
     'category': 'Services/Project',

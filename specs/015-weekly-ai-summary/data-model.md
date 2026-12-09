@@ -1,6 +1,6 @@
 # Data Model: Weekly AI Project Summary Email
 
-Addon `serichai_project_weekly_summary`. **No new model.**
+Addon `serichai_project_ai`. **No new model.**
 
 ## Extended: `project.project`
 
@@ -18,7 +18,7 @@ Eligible project: `active`, enabled, `stage_id.fold` False. Methods: `_ai_get_ta
 ## Extended: `res.config.settings`
 
 `weekly_summary_connection_id` Many2one `ai.connection`, `groups="base.group_system"`,
-`config_parameter='serichai_project_weekly_summary.ai_connection_id'` (FR-015). Empty/archived = AI unavailable.
+`config_parameter='serichai_project_ai.ai_connection_id'` (FR-015). Empty/archived = AI unavailable.
 
 ## Data records (noupdate)
 

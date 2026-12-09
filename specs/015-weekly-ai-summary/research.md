@@ -5,7 +5,7 @@ No NEEDS CLARIFICATION remain. Intent questions: prompt missing -> plain summary
 
 | # | Topic | Decision | Why / rejected |
 |---|-------|----------|----------------|
-| R1 | Shape | New addon `serichai_project_weekly_summary`; all logic as `project.project` methods; **no new model** | Smallest. Rejected: run-record model, abstract service, settings models. |
+| R1 | Shape | New addon `serichai_project_ai`; all logic as `project.project` methods; **no new model** | Smallest. Rejected: run-record model, abstract service, settings models. |
 | R2 | Task data | One `@aitool` method `_ai_get_task_summary` returns today's date and all open tasks (whitelisted fields, max 200). Open = `is_closed` False (core: state not `1_done`/`1_canceled`) | The AI works out overdue/upcoming/stuck; no per-section code, caps, counts or windows. The same method feeds the plain email. |
 | R3 | Confidentiality | Fetch only `name, stage_id, priority, date_deadline, write_date, task_properties`; never `description` or `confidential_description`; no `sudo()`. Trade-off: the cron runs as `base.user_root` (superuser) and the tool reads as the running user, so properties hidden per department by `serichai_project_access` are **not** filtered | Whitelist. Acceptable: recipients are executives who may see all tasks and properties (spec Constraints); the project value property is wanted by the AI. |
 | R4 | AI call | Connector tools pattern: one `ai.tool` (kind `record`); `_run(prompt, system_prompt, tools=, record=project)[0]`. Timeouts, busy retry (FR-012), errors, tool dispatch, round cap, key secrecy: all the connector's (014), not repeated | Reuse. Only "a connection is selected" is checked here. |

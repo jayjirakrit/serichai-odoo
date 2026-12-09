@@ -17,7 +17,7 @@ class ProjectTask(models.Model):
         projects = self.env['project.project'].browse(project_id) if project_id else self.project_id
         if len(projects) != 1 or not projects.exists():
             raise UserError(self.env._("Open a single project's task board to send its summary."))
-        template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+        template = self.env.ref('serichai_project_ai.mail_template_weekly_summary')
         with self.env.cr.savepoint():
             count = projects._send_weekly_summary_one(template)
         if count:

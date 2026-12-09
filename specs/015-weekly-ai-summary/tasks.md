@@ -8,11 +8,11 @@ description: "Task list for 015 Weekly AI Project Summary Email"
 
 **Tests**: Mandatory (per the test design). One test file, `tests/test_weekly_summary.py`, grown story by story, plus `tests/common.py`. Each test task is written first and must fail before its implementation.
 
-**Areas**: `backend` only (`serichai-odoo/serichai_project_weekly_summary/`). Area `frontend` is not used: no task touches `static/`.
+**Areas**: `backend` only (`serichai-odoo/serichai_project_ai/`). Area `frontend` is not used: no task touches `static/`.
 
-**Addon root** (`ADDON`): `serichai-odoo/serichai_project_weekly_summary/`
+**Addon root** (`ADDON`): `serichai-odoo/serichai_project_ai/`
 
-**Gate**: `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_project_weekly_summary --test-enable --test-tags /serichai_project_weekly_summary --stop-after-init` (first run uses `-i`).
+**Gate**: `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_project_ai --test-enable --test-tags /serichai_project_ai --stop-after-init` (first run uses `-i`).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -138,7 +138,7 @@ description: "Task list for 015 Weekly AI Project Summary Email"
 
 - [X] T023 [P] Write `ADDON/i18n/th.po` for the Python and view strings that are not Thai literals (field labels, setting label, constraint message, settings block). The email text stays as Thai literals (FR-009).
 - [X] T024 Run the gate command from the header on `serichai-test-012` and fix failures; run the quickstart steps in `quickstart.md` against a project with a mocked or real AI connection and compare the email with `samples/weekly-summary-sample.html`.
-- [X] T025 [P] Update `CLAUDE.md` (Custom addon architecture) with a short `serichai_project_weekly_summary` entry (what it does, the tool pattern, the cron, the prompt document, no new model, the gate command).
+- [X] T025 [P] Update `CLAUDE.md` (Custom addon architecture) with a short `serichai_project_ai` entry (what it does, the tool pattern, the cron, the prompt document, no new model, the gate command).
 
 ---
 
@@ -191,3 +191,4 @@ description: "Task list for 015 Weekly AI Project Summary Email"
 ## Phase 10: Convergence
 
 - [X] T032 Make the fixed email text Thai in `ADDON/data/mail_template_data.xml` (subject, header, status banner prefix, tile labels, table headers, "Overdue", "High/Normal", footer) and in `ADDON/models/project_project.py` (`STATUS_LABELS`, `AI_NOTE`, `NO_STAGE_LABEL`), as Thai literals regardless of installed languages, and update the tests that assert the English wording (FR-009, plan: fixed Thai literals) (partial)
+- [X] T033 Module renamed `serichai_project_weekly_summary` -> `serichai_project_ai` (directory, xmlids, config parameter key `serichai_project_ai.ai_connection_id`, logger names, i18n, gate command); display name "Serichai Project AI". Databases with the old module installed need the rename migration (see the spec notes).

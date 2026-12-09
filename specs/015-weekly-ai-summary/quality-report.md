@@ -23,7 +23,7 @@
 TC-001..TC-018 (test-design.md) all have a matching test (`test_tc001`..`test_tc018`), all passing; none skipped. FR-023 (TC-012..017) and install (TC-018) covered.
 
 ## Gates
-- `odoo-bin -u serichai_project_weekly_summary --test-enable --test-tags /serichai_project_weekly_summary` on serichai-test-012 → pass (27 tests, 0 failed, 0 errors; re-run by me after the refactor, the Thai prompt and the Thai email text; needs `--http-port` if 8069 is busy).
+- `odoo-bin -u serichai_project_ai --test-enable --test-tags /serichai_project_ai` on serichai-test-012 → pass (27 tests, 0 failed, 0 errors; re-run by me after the refactor, the Thai prompt and the Thai email text; needs `--http-port` if 8069 is busy).
 
 ## Delta review 2 (merge of methods, Thai prompt, Thai email text)
 - `_send_weekly_summary` folded into the cron and `_weekly_summary_projects` inlined: behaviour unchanged (eligibility search, per-project savepoint, ordered by id); tests no longer patch it (earlier minor 2 closed).

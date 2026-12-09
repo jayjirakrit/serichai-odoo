@@ -6,7 +6,7 @@ from odoo.tests import new_test_user
 
 from odoo.addons.serichai_ai_connector.tests.common import AiConnectorCase
 
-CONNECTION_PARAM = 'serichai_project_weekly_summary.ai_connection_id'
+CONNECTION_PARAM = 'serichai_project_ai.ai_connection_id'
 
 
 class WeeklySummaryCase(AiConnectorCase):

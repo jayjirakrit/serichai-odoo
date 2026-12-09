@@ -1,7 +1,7 @@
 # API Contract: Weekly summary AI tool, answer and email context
 
 Provider: `serichai_ai_connector` (`ai.connection._run`, `ai.tool` kind `record`, spec 014). Consumer: `project.project`
-of `serichai_project_weekly_summary` (area `backend`). Python-level only. Everything about the provider call
+of `serichai_project_ai` (area `backend`). Python-level only. Everything about the provider call
 (timeout, unreachable, 401/403, busy retry, malformed answers, tool dispatch and errors, round cap, key secrecy)
 is the connector's and is **not** repeated here: any problem arrives as a plain `UserError`.
 

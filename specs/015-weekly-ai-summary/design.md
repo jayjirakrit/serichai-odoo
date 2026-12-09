@@ -4,7 +4,7 @@ Spec: `spec.md` · Plan: `plan.md` · Contracts: `contracts/weekly-summary-ai-ap
 
 ## 1. Approach
 
-New addon `serichai_project_weekly_summary`, area `backend` only (`frontend`: not applicable, no JS/SCSS). No new
+New addon `serichai_project_ai`, area `backend` only (`frontend`: not applicable, no JS/SCSS). No new
 model: everything is methods on `project.project`. A weekly cron loops over switched-on projects. The `@aitool`
 method `_ai_get_task_summary` returns today's date and the open tasks (whitelisted fields); it is registered as one
 `ai.tool` and used both by the AI (connector tools pattern) and directly for the plain fallback. One `mail.mail`
@@ -41,7 +41,7 @@ cron weekly -> project.project._cron_send_weekly_summaries()
 
 ### 4.1 backend
 
-#### serichai_project_weekly_summary/models/project_project.py — fields, FR-001/003/004
+#### serichai_project_ai/models/project_project.py — fields, FR-001/003/004
 ```python
 class ProjectProject(models.Model):
     _inherit = 'project.project'
@@ -65,7 +65,7 @@ class ProjectProject(models.Model):
 **Check**: the domain is UI only; the constraint is the server rule.
 **Tests**: TC-001, TC-002, TC-003
 
-#### serichai_project_weekly_summary/models/project_project.py — the tool, FR-005/006/010/018
+#### serichai_project_ai/models/project_project.py — the tool, FR-005/006/010/018
 ```python
 TASK_FIELDS = ['name', 'stage_id', 'priority', 'date_deadline', 'write_date', 'task_properties']  # whitelist
 TASK_LIMIT = 200
@@ -90,7 +90,7 @@ def _ai_get_task_summary(self):
 **Check**: no `sudo()`; never `description` / `confidential_description`; values are serialised by the connector (`default=str`); the cron user is `base.user_root`, so department-hidden properties are not filtered (research R3).
 **Tests**: TC-004
 
-#### serichai_project_weekly_summary/data/ai_tool_data.xml — registration
+#### serichai_project_ai/data/ai_tool_data.xml — registration
 ```xml
 <odoo noupdate="1">
   <record id="ai_tool_task_summary" model="ai.tool">
@@ -106,7 +106,7 @@ def _ai_get_task_summary(self):
 **Check**: `kind=record`: the connector runs the method on the `record` given to `_run`.
 **Tests**: TC-005
 
-#### serichai_project_weekly_summary/models/project_project.py — AI analysis, FR-008/011/019/020
+#### serichai_project_ai/models/project_project.py — AI analysis, FR-008/011/019/020
 ```python
 STATUS_LINE = re.compile(r'\s*STATUS:\s*(on_track|at_risk|late)[ \t]*\n?(.*)', re.S)
 
@@ -120,7 +120,7 @@ def _weekly_summary_analysis(self):
             raise UserError(self.env._("No AI connection is chosen for the weekly summary."))
         text = connection._run(     # timeouts, busy retry, errors, tool loop: the connector's job
             prompt=AI_PROMPT  # "วิเคราะห์สถานะโครงการนี้", system_prompt=self._weekly_summary_prompt(), record=self,
-            tools=self.env.ref('serichai_project_weekly_summary.ai_tool_task_summary'))[0]
+            tools=self.env.ref('serichai_project_ai.ai_tool_task_summary'))[0]
         match = STATUS_LINE.match(text or '')
         if not match:
             raise UserError(self.env._("The AI answer has no status line."))
@@ -142,11 +142,11 @@ def _weekly_summary_prompt(self):
 **Check**: `STATUS_LABELS` = `{'on_track': 'เป็นไปตามแผน (On track)', 'at_risk': 'มีความเสี่ยง (At risk)', 'late': 'ล่าช้า (Late)'}`; the text after the first line is only ever rendered escaped.
 **Tests**: TC-006, TC-007, TC-008
 
-#### serichai_project_weekly_summary/models/project_project.py — cron and send, FR-002/011/013/014/016/021
+#### serichai_project_ai/models/project_project.py — cron and send, FR-002/011/013/014/016/021
 ```python
 @api.model
 def _cron_send_weekly_summaries(self):
-    template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+    template = self.env.ref('serichai_project_ai.mail_template_weekly_summary')
     # enabled, active projects not in a folded project stage (no stage counts as open)
     for project in self.search([('weekly_summary_enabled', '=', True),
                                 '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)], order='id'):
@@ -176,18 +176,18 @@ def _send_weekly_summary_one(self, template):
 **Check**: no recipients or no open tasks = no AI call; `AI_NOTE` is the Thai "AI analysis unavailable" text.
 **Tests**: TC-006, TC-008, TC-009, TC-010, TC-011
 
-#### serichai_project_weekly_summary/models/res_config_settings.py — FR-015
+#### serichai_project_ai/models/res_config_settings.py — FR-015
 ```python
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     weekly_summary_connection_id = fields.Many2one(
         'ai.connection', string="Weekly Summary AI Connection", groups='base.group_system',
-        config_parameter='serichai_project_weekly_summary.ai_connection_id')
+        config_parameter='serichai_project_ai.ai_connection_id')
 ```
 **Tests**: TC-006 (setting read by the method)
 
-#### serichai_project_weekly_summary/prompts/email_summary_prompt.md — FR-008, 009, 019, 020
+#### serichai_project_ai/prompts/email_summary_prompt.md — FR-008, 009, 019, 020
 ```markdown
 <!-- Maintained by project management. Free to change: tone, length, sections, risk and rating criteria.
      Keep the first line "STATUS: on_track|at_risk|late": without it the plain summary is sent.
@@ -220,7 +220,7 @@ class ResConfigSettings(models.TransientModel):
 **Check**: the file minus HTML comments is the system prompt; no task text is ever added to it.
 **Tests**: TC-007, TC-008
 
-#### serichai_project_weekly_summary/data/mail_template_data.xml — FR-002, 009, 022 (reference: `samples/weekly-summary-sample.html`)
+#### serichai_project_ai/data/mail_template_data.xml — FR-002, 009, 022 (reference: `samples/weekly-summary-sample.html`)
 ```xml
 <odoo noupdate="1">
   <record id="mail_template_weekly_summary" model="mail.template">
@@ -261,7 +261,7 @@ class ResConfigSettings(models.TransientModel):
 **Check**: every dynamic value is `t-out` (escaped); the badge colour comes from a fixed map; the overdue badge and both tiles are template expressions on the same task list (no Python); properties are not shown. Sample B = the `t-else` note, no banner or tiles.
 **Tests**: TC-006, TC-008
 
-#### serichai_project_weekly_summary/data/ir_cron_data.xml — FR-016
+#### serichai_project_ai/data/ir_cron_data.xml — FR-016
 ```xml
 <odoo noupdate="1">
   <record id="ir_cron_weekly_summary" model="ir.cron">

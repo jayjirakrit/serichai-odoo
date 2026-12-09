@@ -6,7 +6,7 @@
 
 ## Summary
 
-New addon `serichai-odoo/serichai_project_weekly_summary/` (depends on `project`, `mail`, `serichai_ai_connector`),
+New addon `serichai-odoo/serichai_project_ai/` (depends on `project`, `mail`, `serichai_ai_connector`),
 **no new model**. A weekly `ir.cron` calls `project.project._cron_send_weekly_summaries()`. For each switched-on,
 active, not-closed project with recipients and open tasks, `_send_weekly_summary_one` asks the AI connection (connector
 tools pattern; provider handling is the connector's) to analyse the project: the `@aitool` method `_ai_get_task_summary` returns today's date and all open
@@ -23,7 +23,7 @@ an editable template. AI failures are logged and never stop the other projects.
 **Storage**: PostgreSQL; two fields on `project.project`, one config parameter. No new table. No migration.
 
 **Testing**: `TransactionCase`, post-install; AI via patched `ai.connection._run` or faked HTTP (014 `mock_http`);
-11 TCs in one file. Gate: `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_project_weekly_summary --test-enable --test-tags /serichai_project_weekly_summary --stop-after-init`.
+11 TCs in one file. Gate: `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_project_ai --test-enable --test-tags /serichai_project_ai --stop-after-init`.
 
 **Target Platform**: Odoo server (cron, outbound HTTPS via the connector, mail queue).
 
@@ -55,7 +55,7 @@ specs/015-weekly-ai-summary/
 ├── contracts/weekly-summary-ai-api.md     # tool, answer, failure handling, email context
 └── samples/weekly-summary-sample.html     # visual reference for the email (A normal, B fallback); reviewer notes inside
 
-serichai-odoo/serichai_project_weekly_summary/
+serichai-odoo/serichai_project_ai/
 ├── __init__.py  __manifest__.py
 ├── models/  __init__.py  project_project.py  res_config_settings.py
 ├── prompts/ email_summary_prompt.md

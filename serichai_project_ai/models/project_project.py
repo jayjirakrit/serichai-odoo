@@ -16,8 +16,8 @@ STATUS_LABELS = {
     'late': 'ล่าช้า (Late)',
 }
 STATUS_LINE = re.compile(r'\s*STATUS:\s*(on_track|at_risk|late)[ \t]*\n?(.*)', re.S)
-CONNECTION_PARAM = 'serichai_project_weekly_summary.ai_connection_id'
-PROMPT_PATH = 'serichai_project_weekly_summary/prompts/email_summary_prompt.md'
+CONNECTION_PARAM = 'serichai_project_ai.ai_connection_id'
+PROMPT_PATH = 'serichai_project_ai/prompts/email_summary_prompt.md'
 AI_PROMPT = 'วิเคราะห์สถานะโครงการนี้'
 AI_NOTE = 'ไม่สามารถวิเคราะห์ด้วย AI ได้ในสัปดาห์นี้ จึงแสดงเฉพาะรายการงานที่ยังไม่เสร็จ'
 
@@ -107,7 +107,7 @@ class ProjectProject(models.Model):
                 raise UserError(self.env._("No AI connection is chosen for the weekly summary."))
             text = connection._run(  # timeouts, retry, errors, tool loop: the connector's job
                 prompt=AI_PROMPT, system_prompt=self._weekly_summary_prompt(), record=self,
-                tools=self.env.ref('serichai_project_weekly_summary.ai_tool_task_summary'))[0]
+                tools=self.env.ref('serichai_project_ai.ai_tool_task_summary'))[0]
             match = STATUS_LINE.match(text or '')
             if not match:
                 raise UserError(self.env._("The AI answer has no status line."))
@@ -145,7 +145,7 @@ class ProjectProject(models.Model):
 
     @api.model
     def _cron_send_weekly_summaries(self):
-        template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+        template = self.env.ref('serichai_project_ai.mail_template_weekly_summary')
         # enabled, active projects not in a folded project stage (no stage counts as open)
         for project in self.search([('weekly_summary_enabled', '=', True),
                                     '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)], order='id'):

@@ -17,7 +17,7 @@ TOOL_NAME = 'get_project_task_summary'
 
 
 # TEMP: all test cases disabled while the email is deployed without AI analysis / task_properties.
-# @tagged('post_install', '-at_install', 'serichai_project_weekly_summary')
+# @tagged('post_install', '-at_install', 'serichai_project_ai')
 # class TestWeeklySummary(WeeklySummaryCase):
 #
 #     def _answer(self, text='STATUS: at_risk\nภาพรวม: ล่าช้าเล็กน้อย'):
@@ -115,16 +115,16 @@ TOOL_NAME = 'get_project_task_summary'
 #             self._mails().unlink()
 #             self._run_cron()
 #             self.assertNotIn('Showing the first 200', self._mails().body_html)
-#         with file_open('serichai_project_weekly_summary/prompts/email_summary_prompt.md', 'rb') as f:
+#         with file_open('serichai_project_ai/prompts/email_summary_prompt.md', 'rb') as f:
 #             self.assertIn('truncated', f.read().decode('utf-8'))
 #
 #     def test_tc005_tool_and_cron_registered(self):
 #         """TC-005: the tool and the weekly cron are shipped as data."""
-#         tool = self.env.ref('serichai_project_weekly_summary.ai_tool_task_summary')
+#         tool = self.env.ref('serichai_project_ai.ai_tool_task_summary')
 #         self.assertEqual(tool.kind, 'record')
 #         self.assertEqual(tool.model_id.model, 'project.project')
 #         self.assertEqual(tool.function_name, '_ai_get_task_summary')
-#         cron = self.env.ref('serichai_project_weekly_summary.ir_cron_weekly_summary')
+#         cron = self.env.ref('serichai_project_ai.ir_cron_weekly_summary')
 #         self.assertTrue(cron.active)
 #         self.assertEqual((cron.interval_number, cron.interval_type), (1, 'weeks'))
 #         self.assertEqual(cron.user_id, self.env.ref('base.user_root'))
@@ -191,7 +191,7 @@ TOOL_NAME = 'get_project_task_summary'
 #         for m in messages:
 #             if m['role'] in ('system', 'user'):
 #                 self.assertNotIn(INJECTION, m['content'])
-#         with file_open('serichai_project_weekly_summary/prompts/email_summary_prompt.md', 'rb') as f:
+#         with file_open('serichai_project_ai/prompts/email_summary_prompt.md', 'rb') as f:
 #             shipped = re.sub(r'<!--.*?-->', '', f.read().decode('utf-8'), flags=re.S).strip()
 #         system = [m for m in messages if m['role'] == 'system']
 #         self.assertEqual([m['content'] for m in system], [shipped])
@@ -222,7 +222,7 @@ TOOL_NAME = 'get_project_task_summary'
 #     def test_tc008_plain_fallback(self):
 #         """TC-008: any AI problem sends the plain email and logs a warning."""
 #         self._task('fallback task', stage=self.todo)
-#         logger = 'odoo.addons.serichai_project_weekly_summary.models.project_project'
+#         logger = 'odoo.addons.serichai_project_ai.models.project_project'
 #         Project = self.env['project.project']
 #
 #         with self.subTest('no connection selected'):
@@ -234,7 +234,7 @@ TOOL_NAME = 'get_project_task_summary'
 #             self.env['ir.config_parameter'].set_param(CONNECTION_PARAM, self.connection_openai.id)
 #
 #         with self.subTest('prompt file cannot be read'):
-#             with patch('odoo.addons.serichai_project_weekly_summary.models.project_project.file_open',
+#             with patch('odoo.addons.serichai_project_ai.models.project_project.file_open',
 #                        side_effect=FileNotFoundError('missing')), \
 #                     self.patch_run(return_value=self._answer()) as run, \
 #                     self.assertLogs(logger, 'WARNING'):
@@ -295,7 +295,7 @@ TOOL_NAME = 'get_project_task_summary'
 #                 raise ValueError('boom')
 #             return self._answer('STATUS: on_track\nAI-OK-SENTINEL')
 #
-#         logger = 'odoo.addons.serichai_project_weekly_summary.models.project_project'
+#         logger = 'odoo.addons.serichai_project_ai.models.project_project'
 #         with self.patch_run(new=fake_run), self.assertLogs(logger, 'ERROR'):
 #             Project._cron_send_weekly_summaries()
 #         self.assertFalse(self._mails(first))
@@ -305,7 +305,7 @@ TOOL_NAME = 'get_project_task_summary'
 #         """A corrupt connection id sends the plain email."""
 #         self._task('fallback task', stage=self.todo)
 #         self.env['ir.config_parameter'].set_param(CONNECTION_PARAM, 'abc')
-#         with self.assertLogs('odoo.addons.serichai_project_weekly_summary.models.project_project', 'WARNING'):
+#         with self.assertLogs('odoo.addons.serichai_project_ai.models.project_project', 'WARNING'):
 #             self.env['project.project']._cron_send_weekly_summaries()
 #         self._plain_email_checks(self._mails())
 #
@@ -501,7 +501,7 @@ TOOL_NAME = 'get_project_task_summary'
 #     # ------------------------------------------------------------ install
 #     def test_tc018_template_renders_without_send_context(self):
 #         """TC-018: a fresh install renders/validates the body with no weekly_summary context."""
-#         template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+#         template = self.env.ref('serichai_project_ai.mail_template_weekly_summary')
 #         # (a) render with no context: empty output, no KeyError
 #         body = template._render_field('body_html', self.project.ids)[self.project.id]
 #         self.assertNotIn('สถานะโครงการ', body)
@@ -510,6 +510,6 @@ TOOL_NAME = 'get_project_task_summary'
 #         with self.env.cr.savepoint():
 #             template.unlink()
 #             tools.convert_file(
-#                 self.env, 'serichai_project_weekly_summary', 'data/mail_template_data.xml',
+#                 self.env, 'serichai_project_ai', 'data/mail_template_data.xml',
 #                 None, mode='init', noupdate=True)
 #

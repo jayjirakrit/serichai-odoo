@@ -1,6 +1,6 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* serichai_project_weekly_summary
+# 	* serichai_project_ai
 #
 msgid ""
 msgstr ""
@@ -12,86 +12,86 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
-#. module: serichai_project_weekly_summary
-#: model:ir.model.fields,field_description:serichai_project_weekly_summary.field_project_project__weekly_summary_enabled
-#: model_terms:ir.ui.view,arch_db:serichai_project_weekly_summary.edit_project_weekly_summary
-#: model_terms:ir.ui.view,arch_db:serichai_project_weekly_summary.res_config_settings_view_form_weekly_summary
+#. module: serichai_project_ai
+#: model:ir.model.fields,field_description:serichai_project_ai.field_project_project__weekly_summary_enabled
+#: model_terms:ir.ui.view,arch_db:serichai_project_ai.edit_project_weekly_summary
+#: model_terms:ir.ui.view,arch_db:serichai_project_ai.res_config_settings_view_form_weekly_summary
 msgid "Weekly AI Summary"
 msgstr "สรุปงานประจำสัปดาห์โดย AI"
 
-#. module: serichai_project_weekly_summary
-#: model:ir.model.fields,field_description:serichai_project_weekly_summary.field_project_project__weekly_summary_user_ids
+#. module: serichai_project_ai
+#: model:ir.model.fields,field_description:serichai_project_ai.field_project_project__weekly_summary_user_ids
 msgid "Weekly Summary Recipients"
 msgstr "ผู้รับสรุปงานประจำสัปดาห์"
 
-#. module: serichai_project_weekly_summary
-#: model:ir.model.fields,field_description:serichai_project_weekly_summary.field_res_config_settings__weekly_summary_connection_id
-#: model_terms:ir.ui.view,arch_db:serichai_project_weekly_summary.res_config_settings_view_form_weekly_summary
+#. module: serichai_project_ai
+#: model:ir.model.fields,field_description:serichai_project_ai.field_res_config_settings__weekly_summary_connection_id
+#: model_terms:ir.ui.view,arch_db:serichai_project_ai.res_config_settings_view_form_weekly_summary
 msgid "Weekly Summary AI Connection"
 msgstr "การเชื่อมต่อ AI สำหรับสรุปงานประจำสัปดาห์"
 
-#. module: serichai_project_weekly_summary
-#: model_terms:ir.ui.view,arch_db:serichai_project_weekly_summary.res_config_settings_view_form_weekly_summary
+#. module: serichai_project_ai
+#: model_terms:ir.ui.view,arch_db:serichai_project_ai.res_config_settings_view_form_weekly_summary
 msgid "The AI connection used for the Monday project summary email."
 msgstr "การเชื่อมต่อ AI ที่ใช้สร้างอีเมลสรุปโครงการทุกวันจันทร์"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_project.py:0
+#: code:addons/serichai_project_ai/models/project_project.py:0
 msgid "Only internal users can receive the weekly summary: %(names)s."
 msgstr "เฉพาะผู้ใช้ภายในเท่านั้นที่รับสรุปงานประจำสัปดาห์ได้: %(names)s"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_project.py:0
+#: code:addons/serichai_project_ai/models/project_project.py:0
 msgid "No AI connection is chosen for the weekly summary."
 msgstr "ยังไม่ได้เลือกการเชื่อมต่อ AI สำหรับสรุปงานประจำสัปดาห์"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_project.py:0
+#: code:addons/serichai_project_ai/models/project_project.py:0
 msgid "The AI answer has no status line."
 msgstr "คำตอบของ AI ไม่มีบรรทัดสถานะ"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_project.py:0
+#: code:addons/serichai_project_ai/models/project_project.py:0
 msgid "The prompt document is missing or empty."
 msgstr "ไม่พบเอกสารคำสั่ง AI หรือเอกสารว่างเปล่า"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "Only administrators can send the weekly summary."
 msgstr "เฉพาะผู้ดูแลระบบเท่านั้นที่ส่งสรุปงานประจำสัปดาห์ได้"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "Open a single project's task board to send its summary."
 msgstr "กรุณาเปิดบอร์ดงานของโครงการเดียวเพื่อส่งสรุปงาน"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "Summary queued"
 msgstr "จัดคิวส่งสรุปแล้ว"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "The summary of %(project)s was queued for %(count)s recipient(s)."
 msgstr "จัดคิวส่งสรุปงานของ %(project)s ให้ผู้รับ %(count)s คนแล้ว"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "Nothing sent"
 msgstr "ไม่ได้ส่งอีเมล"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid ""
 "Nothing was sent for %(project)s: it needs open tasks and at least one "
 "recipient who is active, internal and has an email address."
@@ -99,8 +99,8 @@ msgstr ""
 "ไม่ได้ส่งอีเมลของ %(project)s: ต้องมีงานที่ยังไม่เสร็จและมีผู้รับอย่างน้อยหนึ่งคนที่"
 "ยังใช้งานอยู่ เป็นผู้ใช้ภายใน และมีอีเมล"
 
-#. module: serichai_project_weekly_summary
+#. module: serichai_project_ai
 #. odoo-python
-#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+#: code:addons/serichai_project_ai/models/project_task.py:0
 msgid "Send Summary Email"
 msgstr "ส่งอีเมลสรุปงาน"

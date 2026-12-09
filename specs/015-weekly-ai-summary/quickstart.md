@@ -6,8 +6,8 @@ From `/home/odoo/serichai-odoo` (addons path includes `../serichai-odoo`).
 
 ```bash
 cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo \
-  -d serichai-test-012 -i serichai_project_weekly_summary --test-enable \
-  --test-tags /serichai_project_weekly_summary --stop-after-init
+  -d serichai-test-012 -i serichai_project_ai --test-enable \
+  --test-tags /serichai_project_ai --stop-after-init
 ```
 
 Expect 27 tests, 0 failures. Later runs use `-u` (gate in `plan.md`).

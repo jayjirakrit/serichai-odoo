@@ -2,7 +2,7 @@
 
 Spec: `spec.md` · Design: `design.md` · Contracts: `contracts/weekly-summary-ai-api.md` · Email reference: `samples/weekly-summary-sample.html`
 
-One test file, `serichai-odoo/serichai_project_weekly_summary/tests/test_weekly_summary.py`, plus `common.py`.
+One test file, `serichai-odoo/serichai_project_ai/tests/test_weekly_summary.py`, plus `common.py`.
 Only this feature's behaviour is tested. Provider handling (timeouts, busy retry, 401, malformed answers, key
 secrecy, tool dispatch, round cap, tools running as the user) belongs to `serichai_ai_connector` and is tested by
 spec 014. No real provider or mail server: `ai.connection._run` is patched, or HTTP is faked at
