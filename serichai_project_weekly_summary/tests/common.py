@@ -58,7 +58,7 @@ class WeeklySummaryCase(AiConnectorCase):
     def _mails(self, project=None):
         # the summary is not attached to the project record (no chatter), so match on the subject
         return self.env['mail.mail'].search([
-            ('subject', '=', f"สรุปงานประจำสัปดาห์: {(project or self.project).name}")])
+            ('subject', '=', f"สรุปโครงการประจำสัปดาห์: {(project or self.project).name}")])
 
     def patch_run(self, **kwargs):
         """Patch `ai.connection._run` (isolates email/fallback from HTTP)."""

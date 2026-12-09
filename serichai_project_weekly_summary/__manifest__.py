@@ -11,6 +11,7 @@
         'data/mail_template_data.xml',
         'data/ir_cron_data.xml',
         'views/project_project_views.xml',
+        'views/project_task_views.xml',
         'views/res_config_settings_views.xml',
     ],
     'installable': True,

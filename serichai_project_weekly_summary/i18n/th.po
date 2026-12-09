@@ -58,3 +58,49 @@ msgstr "คำตอบของ AI ไม่มีบรรทัดสถา�
 #: code:addons/serichai_project_weekly_summary/models/project_project.py:0
 msgid "The prompt document is missing or empty."
 msgstr "ไม่พบเอกสารคำสั่ง AI หรือเอกสารว่างเปล่า"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "Only administrators can send the weekly summary."
+msgstr "เฉพาะผู้ดูแลระบบเท่านั้นที่ส่งสรุปงานประจำสัปดาห์ได้"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "Open a single project's task board to send its summary."
+msgstr "กรุณาเปิดบอร์ดงานของโครงการเดียวเพื่อส่งสรุปงาน"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "Summary queued"
+msgstr "จัดคิวส่งสรุปแล้ว"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "The summary of %(project)s was queued for %(count)s recipient(s)."
+msgstr "จัดคิวส่งสรุปงานของ %(project)s ให้ผู้รับ %(count)s คนแล้ว"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "Nothing sent"
+msgstr "ไม่ได้ส่งอีเมล"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid ""
+"Nothing was sent for %(project)s: it needs open tasks and at least one "
+"recipient who is active, internal and has an email address."
+msgstr ""
+"ไม่ได้ส่งอีเมลของ %(project)s: ต้องมีงานที่ยังไม่เสร็จและมีผู้รับอย่างน้อยหนึ่งคนที่"
+"ยังใช้งานอยู่ เป็นผู้ใช้ภายใน และมีอีเมล"
+
+#. module: serichai_project_weekly_summary
+#. odoo-python
+#: code:addons/serichai_project_weekly_summary/models/project_task.py:0
+msgid "Send Summary Email"
+msgstr "ส่งอีเมลสรุปงาน"

@@ -1,4 +1,5 @@
 import logging
+from itertools import groupby
 import re
 
 from odoo import Command, api, fields, models
@@ -20,8 +21,9 @@ PROMPT_PATH = 'serichai_project_weekly_summary/prompts/email_summary_prompt.md'
 AI_PROMPT = 'วิเคราะห์สถานะโครงการนี้'
 AI_NOTE = 'ไม่สามารถวิเคราะห์ด้วย AI ได้ในสัปดาห์นี้ จึงแสดงเฉพาะรายการงานที่ยังไม่เสร็จ'
 
-TASK_FIELDS = ['name', 'stage_id', 'priority', 'date_deadline', 'write_date', 'task_properties']  # whitelist
+TASK_FIELDS = ['name', 'stage_id', 'priority', 'date_deadline', 'write_date']  # whitelist  # TEMP: 'task_properties' disabled
 TASK_LIMIT = 200
+NO_STAGE_LABEL = 'ไม่มีขั้นตอน'
 
 
 class ProjectProject(models.Model):
@@ -43,20 +45,17 @@ class ProjectProject(models.Model):
                     "Only internal users can receive the weekly summary: %(names)s.",
                     names=', '.join(portal.mapped('name'))))
 
-    @aitool(input_schema={}, output_schema={
-        'today': {'type': 'string'}, 'tasks': {'type': 'array'},
-        'total': {'type': 'integer'}, 'truncated': {'type': 'boolean'}})
-    def _ai_get_task_summary(self):
-        """Open tasks of this project (the single rule for "open": non-archived and
-        ``is_closed`` False, i.e. not Done, not Cancelled), as the current user,
-        whitelisted fields only, at most TASK_LIMIT, ordered by deadline. ``total`` is the real
-        number of open tasks, ``truncated`` tells that ``tasks`` holds fewer of them."""
+    def _weekly_summary_collect(self):
+        """(tool result, task records in the same order). The single rule for "open": non-archived,
+        ``is_closed`` False (not Done, not Cancelled) AND stage not folded; a task with no stage is open."""
         self.ensure_one()
-        domain = [('project_id', '=', self.id), ('is_closed', '=', False)]
+        domain = [('project_id', '=', self.id), ('is_closed', '=', False),
+                  '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)]
         Task = self.env['project.task']
-        tasks = Task.search_fetch(domain, TASK_FIELDS, limit=TASK_LIMIT, order='date_deadline, id')
+        tasks = Task.search_fetch(domain, TASK_FIELDS, limit=TASK_LIMIT, order='stage_id asc nulls last, date_deadline, id')
         total = len(tasks) if len(tasks) < TASK_LIMIT else Task.search_count(domain)
-        rows = {r['id']: r for r in tasks.read(['task_properties'])}  # list of property dicts
+        # TEMP: task_properties disabled
+        # rows = {r['id']: r for r in tasks.read(['task_properties'])}  # list of property dicts
         return {
             'project': self.name,
             'today': fields.Date.context_today(self).isoformat(),
@@ -68,9 +67,20 @@ class ProjectProject(models.Model):
                 'priority': t.priority,
                 'deadline': t.date_deadline,
                 'updated': t.write_date,
-                'properties': {p['string']: p.get('value') for p in rows[t.id]['task_properties'] or []},
+                # 'properties': {p['string']: p.get('value') for p in rows[t.id]['task_properties'] or []},
             } for t in tasks],
-        }
+        }, tasks
+
+    @aitool(input_schema={}, output_schema={
+        'today': {'type': 'string'}, 'tasks': {'type': 'array'},
+        'total': {'type': 'integer'}, 'truncated': {'type': 'boolean'}})
+    def _ai_get_task_summary(self):
+        """Open tasks of this project, as the current user, whitelisted fields only, at most
+        TASK_LIMIT, ordered by stage sequence then deadline. Open = non-archived, not Done/Cancelled
+        (``is_closed``) and not in a folded stage (the business moves tasks by stage, so the final
+        stage is set Folded). ``total`` is the real number of open tasks, ``truncated`` tells that
+        ``tasks`` holds fewer of them."""
+        return self._weekly_summary_collect()[0]
 
     def _weekly_summary_prompt(self):
         """The shipped prompt document, read at every send, `<!-- -->` comments removed."""
@@ -106,41 +116,41 @@ class ProjectProject(models.Model):
             return None
         return {'status': match[1], 'status_label': STATUS_LABELS[match[1]], 'text': match[2].strip()}
 
-    def _weekly_summary_projects(self):
-        """Enabled, active projects not in a folded project stage (no stage counts as open)."""
-        return self.search([
-            ('weekly_summary_enabled', '=', True),
-            '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)])
-
-    def _send_weekly_summary(self):
-        template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
-        for project in self:
-            try:
-                with self.env.cr.savepoint():  # one project's failure never loses the others' mails
-                    project._send_weekly_summary_one(template)
-            except Exception:  # noqa: BLE001 - isolation is the point
-                _logger.exception("Weekly summary: sending failed for project %s", project.id)
-
     def _send_weekly_summary_one(self, template):
+        """Queue the summary of this project; return the number of recipients mailed (0 when skipped)."""
         self.ensure_one()
         recipients = self.weekly_summary_user_ids.filtered(
             lambda u: u.active and not u.share and u.partner_id.email)  # checked at send time
         if not recipients:
-            return
-        data = self._ai_get_task_summary()
+            return 0
+        data, tasks = self._weekly_summary_collect()
         if not data['tasks']:
-            return
-        ai = self._weekly_summary_analysis()
-        stages = {}
-        for task in data['tasks']:
-            stages.setdefault(task['stage'], []).append(task)
+            return 0
+        if True:  # TEMP: always skip the AI analysis, send the plain email only
+            ai = None
+        else:
+            ai = self._weekly_summary_analysis()
+        # one table per stage record (same-name stages stay apart), in the tool's stage order
+        stages = []
+        for stage_id, items in groupby(zip([t.stage_id.id for t in tasks], data['tasks']), key=lambda pair: pair[0]):
+            items = [task for _stage, task in items]
+            stages.append((items[0]['stage'] or NO_STAGE_LABEL, items))
         payload = {'data': data, 'stages': stages, 'ai': ai, 'note': None if ai else AI_NOTE}
         # model/res_id cleared: the summary must not be posted in the project's chatter
         template.with_context(weekly_summary=payload).send_mail(
             self.id, force_send=False,
             email_values={'recipient_ids': [Command.set(recipients.partner_id.ids)],
                           'model': False, 'res_id': 0})
+        return len(recipients)
 
     @api.model
     def _cron_send_weekly_summaries(self):
-        self._weekly_summary_projects()._send_weekly_summary()
+        template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+        # enabled, active projects not in a folded project stage (no stage counts as open)
+        for project in self.search([('weekly_summary_enabled', '=', True),
+                                    '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)], order='id'):
+            try:
+                with self.env.cr.savepoint():  # one project's failure never loses the others' mails
+                    project._send_weekly_summary_one(template)
+            except Exception:  # noqa: BLE001 - isolation is the point
+                _logger.exception("Weekly summary: sending failed for project %s", project.id)
