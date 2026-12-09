@@ -12,7 +12,7 @@ spec 014. No real provider or mail server: `ai.connection._run` is patched, or H
 
 | Area | Framework / gate | Levels | Coverage target | Location & naming |
 |------|------------------|--------|-----------------|-------------------|
-| backend | Odoo `TransactionCase`, `@tagged('post_install', '-at_install')`; gate in `plan.md` | integration, security | the kept behaviours in §3; all branches of `_send_weekly_summary` and `_weekly_summary_analysis` | `tests/test_weekly_summary.py`, `test_tcNNN_<what>` |
+| backend | Odoo `TransactionCase`, `@tagged('post_install', '-at_install')`; gate in `plan.md` | integration, security | the kept behaviours in §3; all branches of `_send_weekly_summary_one` and `_weekly_summary_analysis` | `tests/test_weekly_summary.py`, `test_tcNNN_<what>` |
 | frontend | none | none | not applicable: no `**/static/**` file | none |
 
 ## 2. Layers
@@ -74,6 +74,13 @@ Fixtures: `tests/common.py` (`WeeklySummaryCase(AiConnectorCase)`, §6).
 | TC-009 | US4.AS1, FR-013 | No open tasks | only Done/Cancelled tasks | cron method | no mail; `_run` not called | Must |
 | TC-010 | US4.AS2, FR-001 | Not eligible | project switched off; archived; in a folded stage | cron method | no mail | Must |
 | TC-011 | US3.AS2, US4.AS3, FR-003, FR-014, EC-4 | Recipients | (a) empty list (b) 2 listed, one archived, plus an unlisted internal user | cron method | (a) no mail, `_run` not called; (b) only the active listed user mailed | Must |
+| TC-012 | FR-023 | Manual send | enabled project, recipients, an open task | admin calls `action_send_weekly_summary` with `default_project_id` | one `mail.mail` to the recipients; success notification naming the project | Must |
+| TC-013 | FR-023 | Manual send ignores the switch | project switched off | same | mail queued | Must |
+| TC-014 | FR-023 | Nothing to report | (a) no open tasks (b) no recipients | same | warning, no mail, `_run` not called | Must |
+| TC-015 | FR-023 | Ambiguous project | tasks of two projects, no default project | same | `UserError`, no mail | Must |
+| TC-016 | FR-023 | Admin only | Project Manager | read task kanban arch; call the action | no button in the arch; `AccessError` | Must |
+| TC-017 | FR-023 | Button visible | admin | read task kanban arch | button present | Must |
+| TC-018 | install | Template renders without send context | a project exists | (a) render `body_html` with no `weekly_summary` context; (b) drop the template and reload `data/mail_template_data.xml` with `convert_file(mode='init')` | no error; (a) has no banner | Must |
 
 ## 5. Unit test implementation per layer
 

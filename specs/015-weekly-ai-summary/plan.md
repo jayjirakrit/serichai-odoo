@@ -8,7 +8,7 @@
 
 New addon `serichai-odoo/serichai_project_weekly_summary/` (depends on `project`, `mail`, `serichai_ai_connector`),
 **no new model**. A weekly `ir.cron` calls `project.project._cron_send_weekly_summaries()`. For each switched-on,
-active, not-closed project with recipients and open tasks, `_send_weekly_summary` asks the AI connection (connector
+active, not-closed project with recipients and open tasks, `_send_weekly_summary_one` asks the AI connection (connector
 tools pattern; provider handling is the connector's) to analyse the project: the `@aitool` method `_ai_get_task_summary` returns today's date and all open
 tasks with whitelisted fields; the prompt document tells the AI to call it and answer in Thai text whose first line is the status rating. The same
 method feeds the plain fallback (open tasks by stage + "AI unavailable" note). One `mail.mail` per project through

@@ -142,6 +142,15 @@ description: "Task list for 015 Weekly AI Project Summary Email"
 
 ---
 
+## Phase 9: Manual send button
+
+- [X] T026 Tests first in `ADDON/tests/test_weekly_summary.py`: TC-012..TC-017 (manual send, switch off, nothing to report, ambiguous project, admin only, button in the admin arch).
+- [X] T027 `project.task.action_send_weekly_summary()` (`ADDON/models/project_task.py`); `_send_weekly_summary_one` returns the number of recipients mailed (0 when skipped); cron unchanged.
+- [X] T028 `ADDON/views/project_task_views.xml`: admin-only `<header>` button "Send Summary Email" in `project.view_task_kanban`; manifest data; th.po entries.
+- [X] T029 Fresh-install fix: `mail.template.create` renders the body once a project exists, without the `weekly_summary` context (KeyError). Test first TC-018 in `ADDON/tests/test_weekly_summary.py` (render without context; reload with `convert_file(mode='init')`); wrap the body in `<t t-if="ctx.get('weekly_summary')">` in `ADDON/data/mail_template_data.xml`.
+
+---
+
 ## Dependencies & order
 
 - Phase 1 -> Phase 2 -> Phases 3-7 -> Phase 8.
@@ -173,3 +182,12 @@ description: "Task list for 015 Weekly AI Project Summary Email"
 | T009-T012 | US1, US5; FR-002, 008, 009, 019, 020, 022 | TC-006, 007 |
 | T014, T015 | US2; FR-011, 019, 021 | TC-008 |
 | T020, T021 | US4; FR-001, 013 | TC-009, 010 |
+
+## Refactor (merge methods)
+
+- [X] T030 `ADDON/models/project_project.py`: `_send_weekly_summary` merged into `_cron_send_weekly_summaries` (loop plus per-project savepoint); `_weekly_summary_projects` inlined into the cron (search ordered by id); tests no longer patch the selection. `_weekly_summary_prompt` stays separate; `_weekly_summary_collect` stays (the email needs the task records for per-stage tables). Earlier tasks that name the removed methods (T012, T015, T019, T021) describe the original build order.
+- [X] T031 Prompt back to Thai: `ADDON/prompts/email_summary_prompt.md` is the Thai document (read at every send); the English copy is `email_summary_prompt_en.md` (reference only, not read); `AI_PROMPT` is the Thai sentence. Email chrome stays English with `th.po`. 27 tests pass.
+
+## Phase 10: Convergence
+
+- [X] T032 Make the fixed email text Thai in `ADDON/data/mail_template_data.xml` (subject, header, status banner prefix, tile labels, table headers, "Overdue", "High/Normal", footer) and in `ADDON/models/project_project.py` (`STATUS_LABELS`, `AI_NOTE`, `NO_STAGE_LABEL`), as Thai literals regardless of installed languages, and update the tests that assert the English wording (FR-009, plan: fixed Thai literals) (partial)

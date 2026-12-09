@@ -184,8 +184,8 @@ The AI connection facility (spec 014) is now available, so the company can reuse
 | FR-002 | System MUST send one email per project per weekly run to the project's whole recipient list, with identical content for all recipients. | US1.AS1, US1.AS3 |
 | FR-003 | System MUST accept only internal users as recipients and MUST NOT email a recipient who has been removed or archived. | US3.AS3, EC-4 |
 | FR-004 | Administrators MUST be able to switch the summary on or off per project and maintain each project's recipient list; other users MUST NOT. | US3.AS2, US3.AS5 |
-| FR-005 | The summary MUST list the project's open tasks, grouped by stage, with name, stage, priority, deadline and last update. | US1.AS2 |
-| FR-006 | A task is "open" when its state is neither Done nor Cancelled. Tasks that are not open are never listed or sent to the AI. | US1.AS2 |
+| FR-005 | The summary MUST list the project's open tasks, grouped by stage in stage order (not by deadline), with name, stage, priority, deadline and last update. | US1.AS2 |
+| FR-006 | A task is "open" when its state is neither Done nor Cancelled and its stage is not folded (the business moves tasks by stage, so its final stages are set Folded). A task with no stage is open. Tasks that are not open are never listed or sent to the AI. | US1.AS2 |
 | FR-007 | The email MUST show the date it was prepared; the AI judges overdue, upcoming and stuck tasks from the task list and that date. | US1.AS2 |
 | FR-008 | The AI analysis MUST contain a short overall overview, top risks, suggested next actions and a status rating of on track, at risk or late. | US1.AS2 |
 | FR-009 | The whole email, including fixed text and the AI analysis, MUST be written in Thai. | US1.AS1, US2.AS1 |
@@ -201,6 +201,7 @@ The AI connection facility (spec 014) is now available, so the company can reuse
 | FR-020 | Text written in tasks MUST NOT be able to change the email's recipients, structure or rules. | EC-6 |
 | FR-021 | A failure of the AI analysis for one project MUST NOT prevent the other projects from being processed. | EC-9 |
 | FR-022 | The email MUST list the project's status rating and top risks near its top so they can be read first. | US1.AS2 |
+| FR-023 | An administrator MUST be able to send the summary of the project whose task board is open with one button on the task board, regardless of the weekly switch, with a message telling how many people it was queued for or why nothing was sent. | Manual send |
 
 *Numbering note: FR-017 and NFR-003 were removed during simplification and are intentionally not reused, so existing references stay valid.*
 

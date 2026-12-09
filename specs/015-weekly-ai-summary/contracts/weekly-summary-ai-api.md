@@ -27,8 +27,8 @@ No input. Returns:
             "properties": {"มูลค่าโครงการ": 1500000}}]}
 ```
 
-`tasks` = every open task of the project (`is_closed` False: state neither Done nor Cancelled; archived ignored),
-ordered by deadline, at most 200 (`TASK_LIMIT`); `total` is the real number of open tasks and `truncated` is true when `tasks` holds fewer than `total` (the prompt tells the AI; the email tile shows `total` and a Thai note "แสดง 200 งานแรกจากทั้งหมด N งาน"), from the whitelist `name, stage_id, priority, date_deadline,
+`tasks` = every open task of the project (`is_closed` False: state neither Done nor Cancelled, AND stage not folded, a task with no stage is open; archived ignored),
+ordered by stage sequence (tasks with no stage last) then deadline, at most 200 (`TASK_LIMIT`); `total` is the real number of open tasks and `truncated` is true when `tasks` holds fewer than `total` (the prompt tells the AI; the email tile shows `total` and a Thai note "แสดง 200 งานแรกจากทั้งหมด N งาน"), from the whitelist `name, stage_id, priority, date_deadline,
 write_date, task_properties` only (`properties` = `{label: value}`). **Never present** (FR-010): description,
 `confidential_description`, assignees, partners, messages. Properties are not filtered by department access rules:
 the cron runs as `base.user_root` (see research R3). The AI derives overdue, upcoming and stuck tasks from the list and `today`.
@@ -69,7 +69,7 @@ email_values={'recipient_ids': [Command.set(partner_ids)], 'model': False, 'res_
 | Key | Meaning |
 |-----|---------|
 | `data` | the tool result |
-| `stages` | `{stage name: [task, ...]}` built from `data['tasks']` |
+| `stages` | `[(stage name or "ไม่ระบุสถานะ", [task, ...]), ...]` built from `data['tasks']`, one entry per stage record (same-name stages stay apart), in the tool's stage order |
 | `ai` | `{status, status_label, text}` or `None` (plain mode) |
 | `note` | Thai "AI analysis unavailable" text when `ai` is `None` |
 

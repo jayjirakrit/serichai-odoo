@@ -15,7 +15,7 @@ per project through an editable template. Reused: 014 connector, the "All MOs do
 | Decision | Choice | Why / trade-off |
 |----------|--------|-----------------|
 | Data | All open tasks, whitelisted (incl. `task_properties`, never description), max 200; AI judges overdue/stuck | No per-section code or caps |
-| Open | `is_closed` False (not Done/Cancelled) | One rule from core |
+| Open | `is_closed` False (not Done/Cancelled) and stage not folded; no stage = open | The business moves tasks by stage and never sets Done; no stage names hard-coded |
 | AI | Tool call; plain-text answer with a `STATUS:` first line; one `except UserError` = plain | Task text only as tool output (data); provider handling is the connector's |
 | Double send | Only the weekly cron guards it | Simplest; a manual double run sends twice |
 | Failure | Log + plain email; no savepoint/broad except | No admin alert (spec "Later") |
@@ -72,11 +72,12 @@ TASK_LIMIT = 200
 
 @aitool(input_schema={}, output_schema={'today': {'type': 'string'}, 'tasks': {'type': 'array'}})
 def _ai_get_task_summary(self):
-    """Open tasks of this project, as the current user, whitelisted fields only."""
+    """Open tasks (not Done/Cancelled, stage not folded), as the current user, whitelisted fields only."""
     self.ensure_one()
     tasks = self.env['project.task'].search_fetch(
-        [('project_id', '=', self.id), ('is_closed', '=', False)],
-        TASK_FIELDS, limit=TASK_LIMIT, order='date_deadline, id')
+        [('project_id', '=', self.id), ('is_closed', '=', False),
+         '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)],
+        TASK_FIELDS, limit=TASK_LIMIT, order='stage_id asc nulls last, date_deadline, id')
     return {
         'project': self.name,
         'today': fields.Date.context_today(self).isoformat(),
@@ -118,7 +119,7 @@ def _weekly_summary_analysis(self):
         if not connection:
             raise UserError(self.env._("No AI connection is chosen for the weekly summary."))
         text = connection._run(     # timeouts, busy retry, errors, tool loop: the connector's job
-            prompt="วิเคราะห์สถานะโครงการนี้", system_prompt=self._weekly_summary_prompt(), record=self,
+            prompt=AI_PROMPT  # "วิเคราะห์สถานะโครงการนี้", system_prompt=self._weekly_summary_prompt(), record=self,
             tools=self.env.ref('serichai_project_weekly_summary.ai_tool_task_summary'))[0]
         match = STATUS_LINE.match(text or '')
         if not match:
@@ -145,24 +146,32 @@ def _weekly_summary_prompt(self):
 ```python
 @api.model
 def _cron_send_weekly_summaries(self):
-    projects = self.search([('weekly_summary_enabled', '=', True)])
-    projects.filtered(lambda p: not p.stage_id.fold)._send_weekly_summary()   # folded stage = closed
+    template = self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary')
+    # enabled, active projects not in a folded project stage (no stage counts as open)
+    for project in self.search([('weekly_summary_enabled', '=', True),
+                                '|', ('stage_id', '=', False), ('stage_id.fold', '=', False)], order='id'):
+        try:
+            with self.env.cr.savepoint():   # one project's failure never loses the others' mails
+                project._send_weekly_summary_one(template)
+        except Exception:
+            _logger.exception("Weekly summary: sending failed for project %s", project.id)
 
-def _send_weekly_summary(self):
-    for project in self:
-        users = project.weekly_summary_user_ids.filtered(lambda u: u.active and u.partner_id.email)
-        data = project._ai_get_task_summary()
-        if not (users and data['tasks']):
-            continue
-        ai = project._weekly_summary_analysis()
-        stages = {}
-        for task in data['tasks']:
-            stages.setdefault(task['stage'], []).append(task)
-        payload = {'data': data, 'stages': stages, 'ai': ai, 'note': None if ai else AI_NOTE}
-        self.env.ref('serichai_project_weekly_summary.mail_template_weekly_summary').with_context(
-            weekly_summary=payload).send_mail(
-                project.id, force_send=False,
-                email_values={'recipient_ids': [Command.set(users.partner_id.ids)]})
+def _send_weekly_summary_one(self, template):
+    """Queue the summary of this project; return the number of recipients mailed (0 when skipped)."""
+    self.ensure_one()
+    recipients = self.weekly_summary_user_ids.filtered(lambda u: u.active and not u.share and u.partner_id.email)
+    if not recipients:
+        return 0
+    data, tasks = self._weekly_summary_collect()   # same query as the AI tool, plus the task records
+    if not data['tasks']:
+        return 0
+    ai = self._weekly_summary_analysis()
+    # one table per stage record (same-name stages stay apart), in stage order
+    ...
+    template.with_context(weekly_summary=payload).send_mail(
+        self.id, force_send=False,
+        email_values={'recipient_ids': [Command.set(recipients.partner_id.ids)], 'model': False, 'res_id': 0})
+    return len(recipients)
 ```
 **Check**: no recipients or no open tasks = no AI call; `AI_NOTE` is the Thai "AI analysis unavailable" text.
 **Tests**: TC-006, TC-008, TC-009, TC-010, TC-011
@@ -286,7 +295,7 @@ class ResConfigSettings(models.TransientModel):
 - Non-AI errors (template, mail, DB) stop the whole run; accepted for the pilot (spec "Later").
 - Property values are passed as the ORM gives them (a many2one arrives as an id/name pair): the AI copes; normalise later if wanted.
 - No double-send guard: running the action twice sends twice (spec "Later").
-- More than 200 open tasks are silently cut (ordered by deadline).
+- More than 200 open tasks are silently cut (ordered by stage, then deadline).
 - Properties hidden per department by `serichai_project_access` are sent (the cron is `base.user_root`); acceptable for executives.
 - The AI may misjudge overdue/stuck tasks; the plain task list always accompanies the rating.
 - `write_date` moves on system writes, so "stuck" is approximate.

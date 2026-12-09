@@ -20,13 +20,17 @@
 | Summary not in project chatter | met | test_summary_not_in_project_chatter |
 | FR-012, FR-015, US3.AS4, US5.AS2, NFR-002, SC-005/006 | not in code (per test-design section 7) | connector 014 tests / quickstart |
 
-TC-001..TC-011 all still have a matching test; none skipped.
+TC-001..TC-018 (test-design.md) all have a matching test (`test_tc001`..`test_tc018`), all passing; none skipped. FR-023 (TC-012..017) and install (TC-018) covered.
 
 ## Gates
-- `odoo-bin -u serichai_project_weekly_summary --test-enable --test-tags /serichai_project_weekly_summary` on serichai-test-012 → pass (17 tests, 0 failed, 0 errors; run by me).
+- `odoo-bin -u serichai_project_weekly_summary --test-enable --test-tags /serichai_project_weekly_summary` on serichai-test-012 → pass (27 tests, 0 failed, 0 errors; re-run by me after the refactor, the Thai prompt and the Thai email text; needs `--http-port` if 8069 is busy).
+
+## Delta review 2 (merge of methods, Thai prompt, Thai email text)
+- `_send_weekly_summary` folded into the cron and `_weekly_summary_projects` inlined: behaviour unchanged (eligibility search, per-project savepoint, ordered by id); tests no longer patch it (earlier minor 2 closed).
+- Thai prompt `prompts/email_summary_prompt.md` keeps the `STATUS: <on_track|at_risk|late>` line the parser needs (line 31); English copy `_en.md` is unread. Thai labels in STATUS_LABELS, AI_NOTE, NO_STAGE_LABEL and the template meet FR-009. No new security surface.
 
 ## Delta review (earlier findings)
-- Earlier minor 3 (cron isolation): fixed. `_send_weekly_summary` wraps each project in `cr.savepoint()` plus `except Exception` with `_logger.exception`, so one project's failure rolls back only that project. The swallow is logged with the project id (no PII) and is intentional. Proven by test_cron_isolates_unexpected_errors (first project gets no mail, second does).
+- Earlier minor 3 (cron isolation): fixed. `_cron_send_weekly_summaries` wraps each project in `cr.savepoint()` plus `except Exception` with `_logger.exception`, so one project's failure rolls back only that project. The swallow is logged with the project id (no PII) and is intentional. Proven by test_cron_isolates_unexpected_errors (first project gets no mail, second does).
 - Corrupt connection param: `int()` ValueError converted to UserError, falls back to the plain email (test).
 - Truncation: tool returns `total`/`truncated`; the template tile shows the real total and a note; the prompt tells the AI. `search_count` runs only when the limit is hit. OK.
 - Recipients re-checked at send time (active, not share, has email); an empty set returns before any AI call.
@@ -39,11 +43,11 @@ none
 
 ### Minor
 1. `tests/common.py:_task` + test_tc004/test_tc007 · backend · `confidential_description` is silently dropped when `serichai_project_access` is not installed (it is not installed in serichai-test-012), so the CONF_SENTINEL assertions (FR-010, NFR-001, SC-003) pass vacuously. Production is safe (explicit `TASK_FIELDS` whitelist). Fix: run the gate with `serichai_project_access` installed, or make the test fail loudly when the field is absent.
-2. `tests/test_weekly_summary.py` (TC-008 last subtest, ~line 236, and the new test_cron_isolates_unexpected_errors, ~line 263) · backend · patches `_weekly_summary_projects`, which is part of the unit under test (test-design section 2 allows only `_run`/`mock_http`/`file_open`). The new test repeats this deviation. Fix: create the projects so the real selection returns both, and sort by id.
+2. `tests/test_weekly_summary.py` (TC-008 last subtest, ~line 236, and the new test_cron_isolates_unexpected_errors, ~line 263) · backend · patches `_weekly_summary_projects`, which is part of the unit under test (test-design section 2 allows only `_run`/`mock_http`/`file_open`). The new test repeats this deviation. Fixed in the refactor: `_weekly_summary_projects` was inlined into the cron and the tests no longer patch it (projects are searched ordered by id).
 3. `models/project_project.py:_ai_get_task_summary` · backend · overdue compares a UTC datetime string `[:10]` against `context_today`, so tasks due in the Bangkok evening or early morning can be flagged a day off. Fix: convert with `fields.Datetime.context_timestamp`.
 4. `models/project_project.py:_ai_get_task_summary` · backend · the cron runs as OdooBot, so `task_properties` hidden from some groups by spec 002/009 go to the AI and the email. This matches FR-010 but should be confirmed with the business.
 5. `data/mail_template_data.xml` · backend · noupdate, so template edits (including the new truncation row) need a manual reload on installed DBs. Document it in the upgrade notes.
-6. `models/project_project.py:_send_weekly_summary` · backend · `except Exception` also catches a failure after `send_mail` queued the mail only if the savepoint rolls back, which it does. Nothing to fix. This is a note on intent, not a defect.
+6. `models/project_project.py:_cron_send_weekly_summaries` · backend · `except Exception` also catches a failure after `send_mail` queued the mail only if the savepoint rolls back, which it does. Nothing to fix. This is a note on intent, not a defect.
 
 ## Security review
 - Admin-only fields (`groups='base.group_system'`), the view page and the settings field. TC-003 proves it.
