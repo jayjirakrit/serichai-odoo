@@ -2,7 +2,7 @@
 
 | Feature Branch | Created | Status | Owner |
 |---|---|---|---|
-| `015-weekly-ai-summary` | 2026-12-02 | Draft | Serichai Group, project management |
+| `015-weekly-ai-summary` | 2026-12-02 | Closed: email-only release (AI analysis and task properties deferred, see tasks.md T030-T032) | Serichai Group, project management |
 
 **Input**: User description: "Weekly AI project summary email: each week, executives receive an email summarising a project's tasks with an AI analysis (health, risks, suggested actions), in Thai." (Confirmed intent brief in this folder.)
 
