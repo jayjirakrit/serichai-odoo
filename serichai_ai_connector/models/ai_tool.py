@@ -19,9 +19,7 @@ class AiTool(models.Model):
 
     name = fields.Char(required=True)
     description = fields.Text()
-    model_id = fields.Many2one(
-        "ir.model", readonly=True, required=True, ondelete="cascade"
-    )
+    model_id = fields.Many2one("ir.model", readonly=True, required=True, ondelete="cascade")
     function_name = fields.Char(readonly=True, required=True)
     kind = fields.Selection(
         [
@@ -29,9 +27,7 @@ class AiTool(models.Model):
             ("generic_model", "Generic but requires a record to work"),
             ("record", "Record"),
         ],
-        readonly=True,
-        required=True,
-        default="record",
+        readonly=True, required=True, default="record",
     )
 
     def _get_model_name(self):
@@ -49,18 +45,14 @@ class AiTool(models.Model):
 
     @aitool(
         input_schema={},
-        output_schema={
-            "date": {"type": "date"},
-        },
+        output_schema={"date": {"type": "date"}}
     )
     def _ai_get_date(self):
         # User's local date, not the server's UTC date.
         return {"date": fields.Date.context_today(self).isoformat()}
 
     @aitool(
-        input_schema={
-            "message": {"type": "string"},
-        },
+        input_schema={"message": {"type": "string"}},
         required_inputs=["message"],
         output_schema={},
     )
@@ -79,15 +71,11 @@ class AiTool(models.Model):
     def _execute_tool(self, *args, record=None, **kwargs):
         model_name = self._get_model_name()
         if self.kind == "generic":
-            return getattr(self.env[model_name], self.function_name)(
-                *args, **kwargs
-            )
+            return getattr(self.env[model_name], self.function_name)(*args, **kwargs)
         if not record:
             raise ValueError("Record must be provided for non-generic tools")
         if self.kind == "generic_model":
-            return getattr(self.env[model_name], self.function_name)(
-                *args, record=record, **kwargs
-            )
+            return getattr(self.env[model_name], self.function_name)(*args, record=record, **kwargs)
         elif record._name != model_name:
             raise ValueError(
                 f"Record model {record._name} does not match tool "

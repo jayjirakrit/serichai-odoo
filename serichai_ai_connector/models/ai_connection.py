@@ -29,10 +29,7 @@ class AiConnection(models.Model):
 
     name = fields.Char(required=True)
     # New provider: selection_add + _get_client_<kind>.
-    kind = fields.Selection(
-        [("openai", "OpenAI-compatible"), ("anthropic", "Claude")],
-        required=True,
-    )
+    kind = fields.Selection([("openai", "OpenAI-compatible"), ("anthropic", "Claude")], required=True)
     active = fields.Boolean(default=True)
     url = fields.Char(string="Service Address", groups="base.group_system")
     model = fields.Char(groups="base.group_system")
@@ -40,15 +37,8 @@ class AiConnection(models.Model):
     # Never placed in a view; only the clients read it.
     api_key = fields.Char(string="Stored Access Key", groups="base.group_system")
     # Write-only: always reads False, so the key never reaches the browser.
-    api_key_input = fields.Char(
-        string="Access Key",
-        compute="_compute_api_key_input",
-        inverse="_inverse_api_key_input",
-        groups="base.group_system",
-    )
-    api_key_set = fields.Boolean(
-        string="Key saved", compute="_compute_api_key_set", groups="base.group_system"
-    )
+    api_key_input = fields.Char(string="Access Key", compute="_compute_api_key_input", inverse="_inverse_api_key_input", groups="base.group_system")
+    api_key_set = fields.Boolean(string="Key saved", compute="_compute_api_key_set", groups="base.group_system")
     timeout = fields.Integer(default=60, help="Seconds to wait for the AI service.")
     max_tokens = fields.Integer(string="Maximum Answer Length", default=16000)
 
@@ -70,12 +60,7 @@ class AiConnection(models.Model):
     def _check_limits(self):
         for connection in self:
             if connection.timeout <= 0 or connection.max_tokens <= 0:
-                raise ValidationError(
-                    self.env._(
-                        "The timeout and the maximum answer length must be "
-                        "greater than zero."
-                    )
-                )
+                raise ValidationError(self.env._("The timeout and the maximum answer length must be greater than zero."))
 
     @api.onchange("kind")
     def _onchange_kind(self):
@@ -92,9 +77,7 @@ class AiConnection(models.Model):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "message": self.env._(
-                    "Connection to %(model)s works.", model=self.sudo().model
-                ),
+                "message": self.env._("Connection to %(model)s works.", model=self.sudo().model)
             },
         }
 
@@ -122,17 +105,13 @@ class AiConnection(models.Model):
         attachments=None,
     ):
         if attachments:
-            raise UserError(
-                self.env._("This AI connection does not support attachments.")
-            )
+            raise UserError(self.env._("This AI connection does not support attachments."))
         messages = list(messages or [])  # keep the caller's list unchanged
         if system_prompt:
             messages.insert(0, {"role": "system", "content": system_prompt})
         if prompt:
             messages.append({"role": "user", "content": prompt})
-        return self._run_ai(
-            messages, tools=tools, record=record, max_iterations=max_iterations
-        )
+        return self._run_ai(messages, tools=tools, record=record, max_iterations=max_iterations)
 
     def _run_ai(self, messages, tools=None, record=None, max_iterations=None):
         self.ensure_one()
@@ -143,36 +122,19 @@ class AiConnection(models.Model):
         client = getattr(self, f"_get_client_{self.kind}")(tools)
         messages = list(messages)
         # A caller may lower the cap, never raise it.
-        max_iterations = min(
-            max_iterations or self._max_iterations, self._max_iterations
-        )
+        max_iterations = min(max_iterations or self._max_iterations, self._max_iterations)
         prompt_tokens = completion_tokens = 0
         for iteration in range(1, max_iterations + 1):
-            response = client.handle_message(
-                messages=messages, temperature=self.temperature
-            )
+            response = client.handle_message(messages=messages, temperature=self.temperature)
             messages.append(response["message"])
             usage = response.get("usage") or {}
             prompt_tokens += usage.get("prompt_tokens") or 0
             completion_tokens += usage.get("completion_tokens") or 0
             if not response.get("tool_calls"):
-                return (
-                    response["message"]["content"],
-                    prompt_tokens,
-                    completion_tokens,
-                    iteration,
-                )
+                return (response["message"]["content"], prompt_tokens, completion_tokens, iteration)
             # Every tool call needs a reply or the provider rejects the next request.
-            messages.extend(
-                self._process_tool_call(tools, tool_call, record)
-                for tool_call in response["tool_calls"]
-            )
-        raise UserError(
-            self.env._(
-                "The AI request did not finish within %(max)s rounds.",
-                max=max_iterations,
-            )
-        )
+            messages.extend(self._process_tool_call(tools, tool_call, record) for tool_call in response["tool_calls"])
+        raise UserError(self.env._("The AI request did not finish within %(max)s rounds.", max=max_iterations))
 
     def _process_tool_call(self, tools, tool_call, record):
         """Return the ``tool`` reply; unknown tools and failures are reported
