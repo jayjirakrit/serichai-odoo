@@ -1,7 +1,7 @@
 {
     'name': 'Serichai Project AI',
     'summary': 'Weekly AI-analysed project status email to selected recipients',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Services/Project',
     'license': 'LGPL-3',
     'author': 'Serichai',
