@@ -53,7 +53,7 @@
     </div>
 </td></tr>
 <tr t-if="s['more']"><td style="padding:6px 20px;font-size:13px;color:#6b7280">และอีก <t t-out="s['more']"/> งาน</td></tr>
-<tr><td style="padding:14px 20px;font-size:14px"><a t-att-href="'/mail/view?model=project.project&amp;res_id=%s' % object.id">เปิดโครงการในระบบ ERP</a></td></tr>
+<tr><td style="padding:14px 20px;font-size:14px"><a t-att-href="'https://erp.ch-paisarn.com/mail/view?model=project.project&amp;res_id=%s' % object.id">เปิดโครงการในระบบ ERP</a></td></tr>
 <tr><td style="padding:14px 20px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:11px;color:#6b7280;line-height:1.5">สร้างโดย Serichai ERP ทุกวันจันทร์ 08:00 น. · การวิเคราะห์ของ AI อาจคลาดเคลื่อน · ไม่รวมรายละเอียดงานและข้อมูลลับ</td></tr>
 </table>
 </t>

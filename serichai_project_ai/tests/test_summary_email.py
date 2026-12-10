@@ -13,7 +13,7 @@ NOTE = 'ไม่สามารถวิเคราะห์ด้วย AI �
 OPEN_LABEL = 'งานที่ยังไม่เสร็จ'
 KPI_LABELS = (OPEN_LABEL, 'เกินกำหนด', 'ครบกำหนดใน 7 วัน', 'ความสำคัญสูง')
 ATTENTION_TITLE = 'งานที่ต้องติดตาม'
-MIGRATION = 'serichai_project_ai/migrations/19.0.1.1.0/post-migration.py'
+MIGRATION = 'serichai_project_ai/migrations/19.0.1.2.0/post-migration.py'
 
 
 @freeze_time(NOW)
@@ -142,14 +142,14 @@ class TestSummaryEmail(WeeklySummaryCase):
         self.assertNotIn('และอีก', text)
 
     def test_tc036_project_link(self):
-        """TC-036: one absolute link to the project on the configured base URL."""
-        self.env['ir.config_parameter'].set_param('web.base.url', 'https://erp.example.com')
+        """TC-036: one link to the project on the public ERP host, whatever web.base.url says."""
+        self.env['ir.config_parameter'].set_param('web.base.url', 'http://localhost:8099')
         self._task('open')
 
         tree, _text = self._body(self._send())
 
         self.assertEqual(tree.xpath('//a/@href'), [
-            f'https://erp.example.com/mail/view?model=project.project&res_id={self.project.id}'])
+            f'https://erp.ch-paisarn.com/mail/view?model=project.project&res_id={self.project.id}'])
 
     def test_tc037_no_leaks(self):
         """TC-037: no description, confidential text or non-urgent task; names are escaped."""
