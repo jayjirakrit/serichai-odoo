@@ -1,6 +1,8 @@
 import json
 from unittest.mock import patch
 
+from lxml import html
+
 from odoo import Command
 from odoo.tests import new_test_user
 
@@ -59,6 +61,40 @@ class WeeklySummaryCase(AiConnectorCase):
         # the summary is not attached to the project record (no chatter), so match on the subject
         return self.env['mail.mail'].search([
             ('subject', '=', f"สรุปโครงการประจำสัปดาห์: {(project or self.project).name}")])
+
+    def _send(self, project=None):
+        """Run the sender once; return the mail(s) it queued (empty when skipped)."""
+        project = project or self.project
+        before = self._mails(project)
+        project._send_weekly_summary_one(self.env.ref('serichai_project_ai.mail_template_weekly_summary'))
+        return self._mails(project) - before
+
+    # -- reading the email body -------------------------------------------
+    @staticmethod
+    def _squash(element):
+        """Visible text of an element, comments left out, whitespace collapsed."""
+        return ' '.join(' '.join(element.xpath('.//text()')).split())
+
+    def _body(self, mail):
+        """(parsed body, its visible text) of one queued mail."""
+        self.assertEqual(len(mail), 1, "exactly one mail must be queued")
+        tree = html.fromstring(str(mail.body_html))
+        return tree, self._squash(tree)
+
+    def _block(self, tree, text):
+        """Text of the innermost cell holding a text node equal to `text`."""
+        cells = tree.xpath('//td[.//text()[normalize-space()=$t] and not(.//table)]', t=text)
+        self.assertTrue(cells, f"no cell with the text {text!r}")
+        return self._squash(cells[0])
+
+    def _stage_rows(self, tree):
+        """Stage overview rows: [name, total, overdue, high]."""
+        rows = []
+        for tr in tree.xpath('//tr[not(.//table)]'):
+            cells = [self._squash(cell) for cell in tr.xpath('./td|./th')]
+            if len(cells) == 4 and all(cell.isdigit() for cell in cells[1:]):
+                rows.append(cells)
+        return rows
 
     def patch_run(self, **kwargs):
         """Patch `ai.connection._run` (isolates email/fallback from HTTP)."""

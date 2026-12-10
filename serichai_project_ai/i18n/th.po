@@ -14,7 +14,6 @@ msgstr ""
 
 #. module: serichai_project_ai
 #: model:ir.model.fields,field_description:serichai_project_ai.field_project_project__weekly_summary_enabled
-#: model_terms:ir.ui.view,arch_db:serichai_project_ai.edit_project_weekly_summary
 #: model_terms:ir.ui.view,arch_db:serichai_project_ai.res_config_settings_view_form_weekly_summary
 msgid "Weekly AI Summary"
 msgstr "สรุปงานประจำสัปดาห์โดย AI"
