@@ -2,7 +2,7 @@
 
 | Feature Branch | Created | Status | Owner |
 |---|---|---|---|
-| `016-executive-summary-email` | 2026-12-10 | Draft | Serichai Group, project management |
+| `016-executive-summary-email` | 2026-12-10 | Closed: implemented (footer no longer mentions the task list); manual walkthrough and real send not run, see tasks.md T015 | Serichai Group, project management |
 
 **Input**: User description: "Update the weekly project summary email: send one single email to all recipients; move the switch that turns the summary on from its own tab to the main project form; make the email easier for an executive to read." (Confirmed intent brief in this folder.) Expandable and collapsible sections per stage were first asked for and, with the requester's agreement, replaced by a stage overview and a short attention list.
 
