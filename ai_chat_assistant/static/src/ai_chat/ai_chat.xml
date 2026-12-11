@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="ai_chat_assistant.AiChat">
+        <div class="o_ai_chat d-flex d-print-none">
+            <button type="button" class="o_nav_entry" t-on-click="toggle" t-att-aria-expanded="state.open ? 'true' : 'false'"
+                    title="AI Assistant" aria-label="AI Assistant">
+                <!-- "AI" and a sparkle: Font Awesome 4 has no AI icon. -->
+                <svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true" focusable="false">
+                    <text x="0" y="17" font-size="16" font-weight="800">AI</text>
+                    <path d="M20 0q.5 3.500 4 4q-3.500.5-4 4q-.5-3.500-4-4q3.500-.5 4-4z"/>
+                </svg>
+            </button>
+            <div t-if="state.open" class="o_ai_chat_window card shadow" role="dialog" aria-label="AI Assistant">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">AI Assistant</span>
+                    <button type="button" class="btn-close" aria-label="Close" t-on-click="toggle"/>
+                </div>
+                <div class="o_ai_chat_body card-body" t-ref="body" aria-live="polite">
+                    <t t-foreach="state.messages" t-as="message" t-key="message_index">
+                        <div t-attf-class="o_ai_chat_msg o_ai_chat_{{ message.role }}" t-out="message.content"/>
+                    </t>
+                    <div t-if="state.loading" class="text-muted">Thinking…</div>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    <textarea class="form-control" rows="1" maxlength="4000" t-ref="input" t-model="state.input"
+                              t-on-keydown="onKeydown" placeholder="Ask something…" aria-label="Message"/>
+                    <button type="button" class="btn btn-primary" t-on-click="send" t-att-disabled="state.loading">Send</button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

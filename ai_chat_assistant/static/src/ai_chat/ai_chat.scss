@@ -1,0 +1,40 @@
+// Drops down from the navbar; below modals, so Odoo dialogs cover it.
+.o_ai_chat_window {
+    position: fixed;
+    top: var(--o-navbar-height);
+    right: 8px;
+    z-index: $zindex-fixed;
+    width: 360px;
+    max-width: calc(100vw - 16px);
+    height: 80vh;
+    max-height: calc(100vh - var(--o-navbar-height) - 8px);
+    // Don't inherit the navbar's text style.
+    color: var(--body-color);
+    font-size: var(--body-font-size);
+}
+
+.o_ai_chat_body {
+    overflow-y: auto;
+}
+
+.o_ai_chat_msg {
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    border-radius: var(--border-radius-lg);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.o_ai_chat_user {
+    margin-left: 40px;
+    background: var(--primary-bg-subtle);
+}
+
+.o_ai_chat_assistant {
+    margin-right: 40px;
+    background: var(--secondary-bg);
+}
+
+.o_ai_chat_error {
+    color: var(--danger-text-emphasis);
+}
