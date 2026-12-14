@@ -2,7 +2,7 @@
 
 | Feature Branch | Created | Status | Owner |
 |---|---|---|---|
-| `017-task-product-lines` | 2026-12-13 | Draft | Serichai Group, Project team |
+| `017-task-product-lines` | 2026-12-13 | Closed: implemented (11 tests pass on serichai-test-012); browser walkthrough not run, see tasks.md T019 | Serichai Group, Project team |
 
 **Input**: User description: "Add a Product sub tab in the project task to allow adding products related to the contract. Each product line shows the product name and quantity. When clicked it navigates to the product page." Decisions: lines also show the unit (always the product's own unit); the click opens the product's Catalog page; quantity 0 allowed, no negatives; the same product may appear on several lines.
 
