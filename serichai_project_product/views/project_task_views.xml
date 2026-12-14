@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_view_form" model="ir.ui.view">
+        <field name="name">project.task.form.inherit.product.line</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='description_page']" position="after">
+                <page string="Products" name="product_line_page">
+                    <field name="product_line_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="product_id" domain="[('type', '=', 'consu')]" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="quantity"/>
+                            <field name="product_uom_id"/>
+                            <button name="action_open_catalog" type="object" icon="fa-external-link" title="Open product page"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
