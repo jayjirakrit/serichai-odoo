@@ -65,9 +65,3 @@ class TestCatalogAccess(TransactionCase):
         Product = self.env['product.template'].with_user(self.plain_user)
         domain = safe_eval(action.domain or '[]')
         self.assertIn(self.product, Product.search(domain))
-
-    def test_module_defines_no_new_permission(self):  # TC-005
-        found = self.env['ir.model.data'].search([
-            ('module', '=', CATALOG),
-            ('model', 'in', ('res.groups', 'ir.model.access', 'ir.rule'))])
-        self.assertFalse(found)

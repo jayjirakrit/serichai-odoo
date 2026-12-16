@@ -123,6 +123,7 @@ msgstr "เปิดฟอร์มมาตรฐาน"
 #: model:ir.model,name:serichai_product_catalog.model_product_template
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_kanban
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_search
+#: model:ir.model.fields,field_description:serichai_product_catalog.field_project_task_product_line__product_id
 msgid "Product"
 msgstr "สินค้า"
 
@@ -253,6 +254,8 @@ msgstr "ประเภทสินค้า"
 
 #. module: serichai_product_catalog
 #: model:ir.ui.menu,name:serichai_product_catalog.product_catalog_menu_products
+#: model:ir.model.fields,field_description:serichai_product_catalog.field_project_task__product_line_ids
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.project_task_view_form
 msgid "Products"
 msgstr "สินค้า"
 
@@ -266,3 +269,45 @@ msgstr "สินค้าใหม่"
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_list
 msgid "New"
 msgstr "ใหม่"
+
+#. module: serichai_product_catalog
+#: model:ir.model,name:serichai_product_catalog.model_project_task_product_line
+msgid "Task Product Line"
+msgstr "รายการสินค้าของงาน"
+
+#. module: serichai_product_catalog
+#: model:ir.model.fields,field_description:serichai_product_catalog.field_project_task_product_line__quantity
+msgid "Quantity"
+msgstr "จำนวน"
+
+#. module: serichai_product_catalog
+#: model:ir.model.fields,field_description:serichai_product_catalog.field_project_task_product_line__product_uom_id
+msgid "Unit"
+msgstr "หน่วย"
+
+#. module: serichai_product_catalog
+#: model:ir.model.fields,field_description:serichai_product_catalog.field_project_task_product_line__task_id
+msgid "Task"
+msgstr "งาน"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.project_task_view_form
+msgid "Open product page"
+msgstr "เปิดหน้าสินค้า"
+
+#. module: serichai_product_catalog
+#. odoo-python
+#: code:addons/serichai_product_catalog/models/project_task_product_line.py:0
+msgid "%(product)s cannot be added: only active goods products are allowed."
+msgstr "ไม่สามารถเพิ่ม %(product)s ได้: อนุญาตเฉพาะสินค้า (goods) ที่ใช้งานอยู่เท่านั้น"
+
+#. module: serichai_product_catalog
+#. odoo-python
+#: code:addons/serichai_product_catalog/models/project_task_product_line.py:0
+msgid "You do not have access to this product's Catalog page."
+msgstr "คุณไม่มีสิทธิ์เข้าถึงหน้าแคตตาล็อกของสินค้านี้"
+
+#. module: serichai_product_catalog
+#: model:ir.model.constraint,message:serichai_product_catalog.constraint_project_task_product_line__quantity_non_negative
+msgid "Quantity cannot be negative."
+msgstr "จำนวนต้องไม่ติดลบ"

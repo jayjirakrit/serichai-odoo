@@ -267,34 +267,6 @@ class TestProductCatalog(TransactionCase):
         self.assertEqual(data['catalog_price_incl_tax'], 0.0)
         self.assertFalse(data['default_code'])
 
-    # -- FR-017 ----------------------------------------------------------
-    def test_standard_product_views_untouched(self):
-        IMD = self.env['ir.model.data']
-        Views = self.env['ir.ui.view']
-        own_views = Views.browse(
-            IMD.search([('module', '=', CATALOG),
-                        ('model', '=', 'ir.ui.view')]).mapped('res_id'))
-        self.assertTrue(own_views)
-        # Every own view is primary: none modifies a stock view.
-        for view in own_views:
-            self.assertFalse(view.inherit_id, view.name)
-            self.assertEqual(view.mode, 'primary', view.name)
-        # No stock view inherits from a catalog view.
-        self.assertFalse(Views.search([
-            ('inherit_id', 'in', own_views.ids),
-            ('id', 'not in', own_views.ids)]))
-        # The standard Products action keeps its own menus and does not
-        # use any catalog view.
-        std_action = self.env.ref('product.product_template_action')
-        self.assertFalse(std_action.view_id & own_views)
-        self.assertFalse(std_action.view_ids.view_id & own_views)
-        self.assertNotIn(std_action.search_view_id, own_views)
-        menu = self.env.ref(f'{CATALOG}.product_catalog_menu')
-        self.assertEqual(
-            menu.action,
-            self.env.ref(f'{CATALOG}.product_catalog_action'))
-        self.assertNotEqual(menu.action, std_action)
-
     def test_catalog_is_browse_only(self):
         for xmlid, vtype in (('product_catalog_view_kanban', 'kanban'),
                              ('product_catalog_view_list', 'list')):

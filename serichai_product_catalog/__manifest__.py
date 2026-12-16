@@ -9,9 +9,11 @@ reference or barcode, and a full-screen product page with the rich-text
 Specification (the standard description field), technical data, and the
 Sales and Purchase information.
     """,
-    'depends': ['product', 'account', 'purchase'],
+    'depends': ['product', 'purchase', 'project'],
     'data': [
+        'security/ir.model.access.csv',
         'views/product_template_views.xml',
+        'views/project_task_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
