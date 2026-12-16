@@ -2,7 +2,7 @@
 
 | Feature Branch | Created | Status | Owner |
 |---|---|---|---|
-| `018-catalog-menu-new-product` | 2026-12-14 | Draft | Serichai Group, Product Catalog |
+| `018-catalog-menu-new-product` | 2026-12-14 | Closed: implemented (34 tests pass on serichai-test-012); browser walkthrough not run, see tasks.md T016. After the build the child "Catalog" menu was removed: the Catalog app menu opens the catalog and its only child is Products | Serichai Group, Product Catalog |
 
 **Input**: User description: "Catalog menu with a Products entry, a New button for product managers, and hiding of a zero sales price" (see the confirmed intent brief in this folder).
 
