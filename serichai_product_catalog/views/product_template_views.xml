@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Standard new-product form: no view_id, so the default product.template
+         form is used. Target current: after saving, the user stays in the form. -->
+    <record id="product_catalog_action_new_product" model="ir.actions.act_window">
+        <field name="name">New Product</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
     <!-- Search modelled on the standard product search: one box for name /
          reference / barcode, category, tags, type/favorite/sale/purchase
          filters and grouping. Default filters: Goods AND Can be Sold
@@ -40,14 +49,15 @@
         <field name="model">product.template</field>
         <field name="arch" type="xml">
             <kanban create="0" delete="0" sample="1" class="o_serichai_product_catalog_kanban">
+                <header>
+                    <button name="serichai_product_catalog.product_catalog_action_new_product" type="action" string="New" display="always" class="btn-primary" groups="product.group_product_manager"/>
+                </header>
                 <field name="currency_id"/>
                 <field name="sale_ok"/>
                 <field name="purchase_ok"/>
                 <templates>
                     <t t-name="card" class="o_serichai_product_catalog_card p-0">
-                        <field name="image_512" widget="image" alt="Product"
-                               class="o_serichai_product_catalog_card_img"
-                               options="{'img_class': 'w-100 object-fit-contain'}"/>
+                        <field name="image_512" widget="image" alt="Product" class="o_serichai_product_catalog_card_img" options="{'img_class': 'w-100 object-fit-contain'}"/>
                         <div class="px-3 pt-2">
                             <div class="fw-bold text-truncate"><field name="name"/></div>
                             <div class="text-muted small text-truncate" t-if="record.default_code.value">
@@ -55,14 +65,12 @@
                             </div>
                         </div>
                         <footer class="px-3 pb-2 pt-1 align-items-center">
-                            <field name="list_price" widget="monetary"
-                                   options="{'currency_field': 'currency_id'}"
-                                   class="o_serichai_product_catalog_price"/>
+                            <t t-if="record.list_price.raw_value">
+                                <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}" class="o_serichai_product_catalog_price"/>
+                            </t>
                             <div class="ms-auto">
-                                <span t-if="record.sale_ok.raw_value"
-                                      class="badge rounded-pill text-bg-success">Sale</span>
-                                <span t-if="record.purchase_ok.raw_value"
-                                      class="badge rounded-pill text-bg-info">Purchase</span>
+                                <span t-if="record.sale_ok.raw_value" class="badge rounded-pill text-bg-success">Sale</span>
+                                <span t-if="record.purchase_ok.raw_value" class="badge rounded-pill text-bg-info">Purchase</span>
                             </div>
                         </footer>
                     </t>
@@ -76,14 +84,16 @@
         <field name="name">product.catalog.list</field>
         <field name="model">product.template</field>
         <field name="arch" type="xml">
-            <list create="0" delete="0" duplicate="0"
-                  export_xlsx="0" sample="1" class="o_serichai_product_catalog_list">
+            <list create="0" delete="0" duplicate="0" export_xlsx="0" sample="1" class="o_serichai_product_catalog_list">
+                <header>
+                    <button name="serichai_product_catalog.product_catalog_action_new_product" type="action" string="New" display="always" class="btn-primary" groups="product.group_product_manager"/>
+                </header>
                 <field name="image_128" widget="image" string=" " options="{'size': [40, 40]}"/>
                 <field name="name"/>
                 <field name="default_code" string="Reference"/>
                 <field name="categ_id"/>
                 <field name="currency_id" column_invisible="1"/>
-                <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not list_price"/>
             </list>
         </field>
     </record>
@@ -97,11 +107,9 @@
         <field name="name">product.catalog.form</field>
         <field name="model">product.template</field>
         <field name="arch" type="xml">
-            <form create="0" delete="0" duplicate="0" edit="true"
-                  class="o_serichai_product_catalog_form">
+            <form create="0" delete="0" duplicate="0" edit="true" class="o_serichai_product_catalog_form">
                 <header>
-                    <button name="action_open_standard_form" type="object"
-                            string="Open Standard Form"/>
+                    <button name="action_open_standard_form" type="object" string="Open Standard Form"/>
                 </header>
                 <sheet>
                     <field name="currency_id" invisible="1"/>
@@ -126,6 +134,7 @@
                             <field name="categ_id" readonly="1" options="{'no_open': True}" class="ms-1"/>
                         </div>
                         <field name="list_price" widget="monetary" readonly="1"
+                               invisible="not list_price"
                                options="{'currency_field': 'currency_id'}"
                                class="o_serichai_product_catalog_price o_serichai_product_catalog_price_big"/>
                         <div class="mt-1">
@@ -267,7 +276,12 @@
         </field>
     </record>
 
-    <menuitem id="product_catalog_menu" name="Catalog" sequence="25"
-              web_icon="product,static/description/icon.png"
-              action="product_catalog_action" groups="base.group_user"/>
+    <!-- Single "Catalog" entry: the app itself opens the catalog; its only
+         child is the standard Products screen. -->
+    <menuitem id="product_catalog_menu" name="Catalog" sequence="25" web_icon="product,static/description/icon.png" action="product_catalog_action" groups="base.group_user"/>
+
+    <!-- The standard Products screen of the product module. Same group as
+         the parent: nothing new is granted, the model ACL still decides
+         what each user may change. -->
+    <menuitem id="product_catalog_menu_products" name="Products" parent="product_catalog_menu" sequence="2" action="product.product_template_action" groups="base.group_user"/>
 </odoo>

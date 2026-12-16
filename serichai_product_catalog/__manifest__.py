@@ -1,7 +1,7 @@
 {
     'name': 'Serichai Product Catalog',
     'summary': 'Visual product catalog with specifications',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Inventory',
     'description': """
 Catalog app on top of product.template: grid/list browsing, search by name,

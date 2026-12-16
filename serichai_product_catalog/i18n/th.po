@@ -250,3 +250,19 @@ msgstr "แท็ก"
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_search
 msgid "Product Type"
 msgstr "ประเภทสินค้า"
+
+#. module: serichai_product_catalog
+#: model:ir.ui.menu,name:serichai_product_catalog.product_catalog_menu_products
+msgid "Products"
+msgstr "สินค้า"
+
+#. module: serichai_product_catalog
+#: model:ir.actions.act_window,name:serichai_product_catalog.product_catalog_action_new_product
+msgid "New Product"
+msgstr "สินค้าใหม่"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_kanban
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_list
+msgid "New"
+msgstr "ใหม่"
