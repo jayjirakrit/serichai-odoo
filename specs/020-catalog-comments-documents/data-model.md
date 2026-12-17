@@ -7,7 +7,7 @@ No new model, stored field, table, group, ACL or record rule. No migration. One 
 | Entity (model) | Owner | Used fields | Notes |
 |---|---|---|---|
 | Product (`product.template`) | core `product` | `name`, `image_1920`, `image_1024`, `description` (Html, translate; "Internal Notes" / catalog "Specification"), `product_document_ids` (O2M → `product.document`, inverse `res_id`, domain `res_model = product.template`), `message_ids` (`mail.thread`); ours: `catalog_photo_filename` (Char, computed, not stored; `name`, `image_1920` → `<name>.<ext>`, `/` → `-`, blank → `image`, extension sniffed from the bytes, default `png`) | `write` overridden inline for the Internal Notes log |
-| Document (`product.document`) | core `product` | `name`, `mimetype`, `write_date`, `datas` (list columns, CR-1) | read/displayed only; **not inherited or overridden** (Gate 2) |
+| Document (`product.document`) | core `product` | `name`, `write_date`, `datas` (list columns, CR-1, CR-7) | read/displayed only; **not inherited or overridden** (Gate 2) |
 | Change-log entry (`mail.message`) | core `mail` | see below | created through `_message_log` |
 
 ## Change-log entry (`mail.message`)

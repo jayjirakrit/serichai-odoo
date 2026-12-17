@@ -2,7 +2,7 @@
 
 | Feature Branch | Created | Status | Owner |
 |---|---|---|---|
-| `020-catalog-comments-documents` | 2026-12-17 | Closed; built, Gate 3 approved; amended by CR-1..CR-6 (see Change Requests) | Serichai Group, Product Catalog |
+| `020-catalog-comments-documents` | 2026-12-17 | Closed; built, Gate 3 approved; amended by CR-1..CR-7 (see Change Requests) | Serichai Group, Product Catalog |
 
 **Input**: User description: "A Documents tab with downloads, a silent change log for Internal Notes, and a phone/tablet layout for the catalog product page" (see the confirmed intent brief in this folder, revised at Gate 1: comments removed from scope; and at Gate 2: document changes are not logged, product-level documents only; and by the change requests after Gate 3 listed at the end of this file, which take precedence over any older wording below).
 
@@ -43,7 +43,7 @@ From the catalog product page, staff see all documents of a product in a plain l
 
 ### In Scope
 
-- A **Documents** tab on the catalog product page: a plain read-only list of the product's standard product-level Documents (File name, File Type, Updated, Download); rows are not clickable, only the download button (CR-1).
+- A **Documents** tab on the catalog product page: a plain read-only list of the product's standard product-level Documents (File name, Updated, Download); rows are not clickable, only the download button (CR-1).
 - ~~Adding and removing documents from that tab, for product managers only.~~ Superseded by CR-2: managers manage documents in the standard product form.
 - A download icon on the main product photo (the main photo is not one of the Documents), saved as `<product name>.<ext>` (CR-3).
 - The catalog product page keeps only the Specification and Documents tabs; Sales and Purchase tabs, the "Can be Purchased" filter, the Purchase badge and the computed tax-inclusive price, cost and margin are removed (CR-4).
@@ -79,7 +79,7 @@ From the catalog product page, staff see all documents of a product in a plain l
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| US1.AS1 | A product whose standard Documents contain images and other files | Any internal user opens the **Documents** tab | A plain list shows File name, File Type, Updated (date) and a Download button per document; rows are not clickable, only the download button (CR-1) |
+| US1.AS1 | A product whose standard Documents contain images and other files | Any internal user opens the **Documents** tab | A plain list shows File name, Updated (date) and a Download button per document; rows are not clickable, only the download button (CR-1) |
 | ~~US1.AS2~~ | ~~The gallery is shown~~ | ~~The user clicks an image thumbnail~~ | ~~The image opens in a larger view~~ Superseded by CR-1 (no gallery, no thumbnails) |
 | US1.AS3 | Any document is shown | The user clicks its download button | The original file is downloaded |
 | US1.AS4 | A product with a main photo | Any internal user clicks the download icon on the main photo | The original, full-size photo is downloaded, named `<product name>.<ext>` (CR-3) |
@@ -166,7 +166,7 @@ From the catalog product page, staff see all documents of a product in a plain l
 |---|---|---|
 | FR-001 | The catalog product page MUST have a **Documents** tab that shows exactly the product's standard product-level Documents (not documents attached to individual variants); a document added or removed in the standard product form MUST show in the tab (BR-1) | US1, US2.AS3, EC-8 |
 | FR-002 | Every internal user MUST be able to view and download every document shown in the tab, through the same list for all (BR-2; CR-1) | US1 |
-| FR-003 | The Documents tab MUST be a plain read-only list with columns File name, File Type (mimetype), Updated (write date, date) and Download (files only); rows MUST NOT be clickable, only the download button; no gallery, thumbnails, link icon, kanban or menu (BR-4; supersedes the gallery wording, CR-1) | US1 |
+| FR-003 | The Documents tab MUST be a plain read-only list with columns File name, Updated (write date, date) and Download (files only); rows MUST NOT be clickable, only the download button; no gallery, thumbnails, link icon, kanban or menu (BR-4; supersedes the gallery wording, CR-1) | US1 |
 | FR-004 | The main product photo MUST have a download icon that delivers the original full-size image to every internal user, saved as `<name>.<ext>` (CR-3); with no main photo, no icon is shown (BR-5) | US1, EC-3, EC-9 |
 | ~~FR-005~~ | ~~When a product has no documents, the Documents tab MUST show an empty-state message, with a way to add the first document for product managers only~~ Superseded by CR-1/CR-2: empty list, no message, no add | EC-1 |
 | FR-006 | The catalog Documents tab MUST offer no add or remove for anyone; only product managers MUST be able to add or remove documents, in the product's standard Documents; any attempt by another user MUST be refused (BR-3; amended by CR-2) | US1, US2.AS4, EC-4 |
@@ -257,11 +257,12 @@ User-requested changes after the build was approved. They take precedence over o
 
 | ID | Change | Why | Affects |
 |---|---|---|---|
-| CR-1 | The Documents tab is a plain read-only list of the product-level documents: File name, File Type (mimetype), Updated (write date, date), Download (binary download, files only). Rows are not clickable; only the download button is. No gallery, thumbnails, "No documents yet" text, external-link icon, kanban or menu. Same list for every internal user. | Simpler, safer page: nothing opens by accident, one download action, no per-role copy of the view | US1.AS1-AS3, EC-1, FR-002, FR-003, FR-005 (superseded), SC-003 |
+| CR-1 | The Documents tab is a plain read-only list of the product-level documents: File name, Updated (write date, date), Download (binary download, files only). Rows are not clickable; only the download button is. No gallery, thumbnails, "No documents yet" text, external-link icon, kanban or menu. Same list for every internal user. | Simpler, safer page: nothing opens by accident, one download action, no per-role copy of the view | US1.AS1-AS3, EC-1, FR-002, FR-003, FR-005 (superseded), SC-003 |
 | CR-2 | Managers can no longer add or remove documents from the catalog tab (a single readonly node). They manage documents in the standard product form (standard Documents). The old US2 "manage documents from the catalog" is removed. Core rights are unchanged (managers CRUD, others refused). | One place to manage documents; the catalog stays read-only | US2 (removed; AS3/AS4 kept), US1.AS5, EC-1, EC-4, FR-005, FR-006, NFR-002, SC-005 |
 | CR-3 | The main-photo download is a readonly binary download of `image_1920`, saved as `<name>.<ext>`: computed, non-stored `catalog_photo_filename`; `/` replaced by `-`, extension sniffed from the image bytes (default `png`), blank name becomes `image`. | A downloaded photo with a readable, correct file name | US1.AS4, FR-004, EC-9 |
 | CR-4 | Sales and Purchase tabs removed from the catalog product page, with the "Can be Purchased" filter, the Purchase badge, `purchase_ok` fields and the computed `catalog_price_incl_tax`, `catalog_cost_incl_tax`, `catalog_margin`. The page has Specification and Documents tabs. Module `depends` is now `['product', 'project']` (`purchase` dropped). Reverses parts of specs 012 and 018 for this page. | The tabs are not used; fewer dependencies and no cost or margin exposure on the page | FR-014, Current State, Dependencies, Assumptions |
 | CR-5 | Code and tests simplified, no change to behaviour: the Internal Notes log is written inline in `product.template.write` (no helper methods), entry text "Internal Notes updated", silent. Tests are refactored to business logic only, without TC ids in names (`test_catalog_change_log.py` 10 tests, `test_catalog_documents_access.py` 4 tests; purchase-related tests removed from `test_product_catalog.py`, `test_catalog_access.py`, `test_catalog_new_product.py`, `test_product_line.py`). Review fixes: no link-scheme check (no links in the list), ghost-card CSS removed; the SCSS keeps only the photo download icon rule and the <992 px rules (no Documents SCSS). | Cleaner code, fewer moving parts, tests that describe business rules | FR-008..FR-013 (unchanged behaviour), NFR-001, test-design.md |
+| CR-7 | Documents list: the File Type column is removed. Columns are File name, Updated and Download. | `views/product_template_views.xml` list; spec FR-003, US1.AS1, Quickstart §2 |
 | CR-6 | Test files merged by model: `test_product_template.py` (product.template: views, search, photo, access, create, change log) and `test_product_document.py` (product.document rights); `test_product_line.py` unchanged. Same 48 tests, 0 failed. | `tests/` only; no behaviour change. |
 
 Result of the gate after the changes: 48 tests, 0 failed; also verified on a fresh database without `purchase`.

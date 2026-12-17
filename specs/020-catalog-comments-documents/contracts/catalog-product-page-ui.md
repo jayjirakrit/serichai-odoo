@@ -22,7 +22,7 @@ Naming and error conventions: Odoo 19 (fields/URLs below are the public interfac
 |---|---|---|---|
 | `product_document_ids` | none (all internal users) | `readonly="1"`; no add, no delete | `<list no_open="1">` |
 
-List columns: `name` (File name), `mimetype` (File Type), `write_date` (Updated, `widget="date"`), `datas`
+List columns: `name` (File name), `write_date` (Updated, `widget="date"`), `datas`
 (Download, `widget="binary"`, readonly: download button for files only).
 
 Rows are not clickable (`no_open="1"`); the download button is the only action (FR-003). No empty-state text, no

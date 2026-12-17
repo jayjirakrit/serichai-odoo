@@ -11,7 +11,7 @@ override of `product.document` / `ir.attachment` were removed from scope.
 
 Everything stays in `serichai_product_catalog`, native views + SCSS, no JavaScript. The Documents tab is the
 core `product_document_ids` One2many (product-level documents only) shown read-only as a plain
-`<list no_open="1">` (File name, File Type, Updated, Download); rows are not clickable and there is no add or
+`<list no_open="1">` (File name, Updated, Download); rows are not clickable and there is no add or
 remove: managers use the standard product form, whose `product.document` ACL is the control and is not
 modified. The main photo gets a readonly `binary` download node named by the computed
 `catalog_photo_filename`. The page keeps two tabs (Specification, Documents); Sales/Purchase, cost, margin and
@@ -24,7 +24,7 @@ screen. One media query, scoped to the catalog form, stacks the page below 992 p
 
 | Decision | Choice | Why / trade-off |
 |----------|--------|-----------------|
-| Documents tab | read-only `<list no_open="1">`, columns `name`, `mimetype`, `write_date` (date), `datas` (binary download) | CR-1: nothing opens by accident, one action, no JS, no SCSS |
+| Documents tab | read-only `<list no_open="1">`, columns `name`, `write_date` (date), `datas` (binary download) | CR-1: nothing opens by accident, one action, no JS, no SCSS |
 | Manager vs others | one readonly node for everyone; managers edit documents in the standard form | CR-2: single node, ACL stays the real control |
 | Tab content | product-level documents (`product_document_ids`) | Gate 2 decision (FR-001, EC-8) |
 | Document logging | none; no override of `product.document` / `ir.attachment` | Gate 2 decision (FR-008, EC-7) |
@@ -104,7 +104,6 @@ the ACL.
     <field name="product_document_ids" class="o_serichai_product_catalog_docs" readonly="1">
         <list no_open="1">
             <field name="name"/>
-            <field name="mimetype" string="File Type"/>
             <field name="write_date" string="Updated" widget="date"/>
             <field name="datas" string="Download" widget="binary" readonly="1"/>
         </list>

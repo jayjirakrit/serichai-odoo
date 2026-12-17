@@ -18,7 +18,7 @@ and one PDF in its standard Documents, one product without photo or documents, a
 ## 2. Documents tab and photo, any internal user (US1; CR-1, CR-3)
 
 1. Catalog → open the first product → tabs are only **Specification** and **Documents** (no Sales/Purchase, CR-4).
-2. **Documents**: a plain list with File name, File Type, Updated (date) and a Download button; rows do not open
+2. **Documents**: a plain list with File name, Updated (date) and a Download button; rows do not open
    when clicked; no thumbnails, no add, no remove, same for a plain user and a manager (US1.AS1, US1.AS5).
 3. Click Download on each row: original file (US1.AS3). A product with no documents: empty list, no message (EC-1).
 4. Main photo: the download icon gives the original image named `<product name>.<ext>`; a name with `/` becomes
