@@ -53,7 +53,7 @@ class TestProductLineModel(ProductLineCommon):
         return self.Line.create(vals)
 
     def test_defaults_and_unit(self):
-        """TC-001, TC-002, TC-012: no lines by default, quantity 1, unit is the product's."""
+        """no lines by default, quantity 1, unit is the product's."""
         empty = self.env['project.task'].create({'name': 'Empty', 'project_id': self.project.id})
         self.assertFalse(empty.product_line_ids)
         line = self._line()
@@ -69,7 +69,7 @@ class TestProductLineModel(ProductLineCommon):
         self.assertEqual(line.product_uom_id, unit)
 
     def test_quantity_rules(self):
-        """TC-005, TC-007, TC-008, TC-017: zero and decimals accepted, negative refused."""
+        """zero and decimals accepted, negative refused."""
         self.assertEqual(self._line(quantity=0).quantity, 0.0)
         self.assertEqual(self._line(quantity=2.5).quantity, 2.5)
         with self.assertRaises(IntegrityError), mute_logger('odoo.sql_db'), \
@@ -83,7 +83,7 @@ class TestProductLineModel(ProductLineCommon):
         self.assertEqual(line.quantity, 2.0)
 
     def test_product_rules(self):
-        """TC-009, TC-010, TC-011, TC-016: only active goods when set; archived later is kept."""
+        """only active goods when set; archived later is kept."""
         with self.assertRaises(ValidationError) as cm:
             self._line(product_id=self.service.id)
         self.assertIn(self.service.display_name, str(cm.exception))
@@ -100,7 +100,7 @@ class TestProductLineModel(ProductLineCommon):
         self.assertEqual(line.quantity, 3.0)
 
     def test_lines_lifecycle(self):
-        """TC-003, TC-004, TC-006, TC-014, TC-015: duplicates allowed, edit, remove, cascade."""
+        """duplicates allowed, edit, remove, cascade."""
         first, second = self._line(), self._line()
         self.assertEqual(self.task.product_line_ids, first | second)
         first.write({'quantity': 5})
@@ -121,7 +121,7 @@ class TestProductLineOpen(ProductLineCommon):
             'task_id': self.task.id, 'product_id': self.goods.id})
 
     def test_opens_catalog(self):
-        """TC-030, TC-031, TC-034: any internal user opens the Catalog form, even if archived."""
+        """any internal user opens the Catalog form, even if archived."""
         action = self.line.with_user(self.viewer).action_open_catalog()
         self.assertEqual(action['type'], 'ir.actions.act_window')
         self.assertEqual(action['res_model'], 'product.template')
@@ -132,7 +132,7 @@ class TestProductLineOpen(ProductLineCommon):
             self.line.action_open_catalog()['res_id'], self.goods.product_tmpl_id.id)
 
     def test_no_catalog_access(self):
-        """TC-032: a user who cannot read the template gets a clear error."""
+        """a user who cannot read the template gets a clear error."""
         self.env['ir.rule'].create({
             'name': 'test hide template',
             'model_id': self.env.ref('product.model_product_template').id,
@@ -145,7 +145,7 @@ class TestProductLineOpen(ProductLineCommon):
                       str(cm.exception))
 
     def test_no_cost_exposed(self):
-        """TC-033, TC-035: no cost data on the line, in the action or for a plain user."""
+        """No cost data on the line or in the action."""
         for name in self.Line._fields:
             for word in ('standard_price', 'seller', 'cost', 'margin'):
                 self.assertNotIn(word, name)
@@ -153,16 +153,13 @@ class TestProductLineOpen(ProductLineCommon):
         self.assertFalse(action.get('context'))
         for word in ('cost', 'standard_price', 'margin', 'seller'):
             self.assertNotIn(word, repr(action))
-        template = self.goods.product_tmpl_id.with_user(self.viewer)
-        with self.assertRaises(AccessError):
-            template.catalog_cost_incl_tax
 
 
 @tagged('post_install', '-at_install')
 class TestProductLineView(ProductLineCommon):
 
     def test_tab_layout(self):
-        """TC-040, TC-041, TC-043: tab after Description, only the required columns, goods picker."""
+        """tab after Description, only the required columns, goods picker."""
         view = self.env['project.task'].with_user(self.editor).get_view(
             self.env.ref('project.view_task_form2').id, 'form')
         pages = etree.fromstring(view['arch']).xpath("//page[@name='product_line_page']")
@@ -178,7 +175,7 @@ class TestProductLineView(ProductLineCommon):
         self.assertIn("('type', '=', 'consu')", domain.replace('"', "'"))
 
     def test_form_row_defaults(self):
-        """TC-042: a new row starts at quantity 1 with the product's unit."""
+        """a new row starts at quantity 1 with the product's unit."""
         with Form(self.task.with_user(self.editor)) as form:
             self.assertEqual(len(form.product_line_ids), 0)
             with form.product_line_ids.new() as row:

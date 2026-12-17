@@ -1,15 +1,14 @@
 {
     'name': 'Serichai Product Catalog',
     'summary': 'Visual product catalog with specifications',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Inventory',
     'description': """
 Catalog app on top of product.template: grid/list browsing, search by name,
 reference or barcode, and a full-screen product page with the rich-text
-Specification (the standard description field), technical data, and the
-Sales and Purchase information.
+Specification (the standard description field) and the product documents.
     """,
-    'depends': ['product', 'purchase', 'project'],
+    'depends': ['product', 'project'],
     'data': [
         'security/ir.model.access.csv',
         'views/product_template_views.xml',
