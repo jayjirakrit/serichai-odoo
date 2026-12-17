@@ -1,5 +1,7 @@
 # Intent Brief: Catalog Documents, Change Log and Mobile Product Page
 
+> **Note (after Gate 3):** this brief is the original intent. Later change requests CR-1..CR-5 (spec.md, end) changed it: plain read-only documents list, no add/remove from the catalog, photo file name, Sales/Purchase removed. spec.md governs.
+
 **Status**: Confirmed
 **Date**: 2026-12-17
 **Revised**: 2026-12-17. Comments removed from scope at Gate 1 (former User Story 1).

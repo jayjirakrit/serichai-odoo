@@ -3,7 +3,7 @@
 New behaviour of an existing ORM method (area `backend`, `serichai_product_catalog`,
 `models/product_template.py`). No new route or public method. Consumers call the unchanged standard methods
 (web client `web_save` from the catalog form or the standard product form, RPC/JSON-2); the entries are read by
-the standard product form chatter. Document changes produce no entry (FR-008, EC-7); `product.document` and
+the standard product form chatter. The log is written inline in `product.template.write` (no helper method, CR-5). Document changes produce no entry (FR-008, EC-7); `product.document` and
 `ir.attachment` behave exactly as in core.
 
 Naming and error conventions: Odoo 19 ORM; errors are `odoo.exceptions.AccessError` (transaction rolled back,

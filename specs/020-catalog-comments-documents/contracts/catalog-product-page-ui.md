@@ -1,63 +1,63 @@
-# UI Contract Delta: Catalog product page (Documents tab, photo download, mobile)
+# UI Contract Delta: Catalog product page (Documents list, photo download, mobile)
 
-Extends the catalog form `serichai_product_catalog.product_catalog_view_form` of `specs/012-product-catalog`
-(no earlier contract file; 018's `catalog-menu-ui.md` covers menus only). Provider: area `backend`
-(`views/product_template_views.xml`). Consumers: Odoo web client (no code of ours) and area `frontend`
-(`static/src/scss/catalog.scss`, through the CSS class hooks below). Anything not listed is unchanged; the form
-still has no chatter (FR-010). The tab shows product-level documents only (`product_document_ids`; variant
-documents are not shown, FR-001, EC-8), and no code of ours changes `product.document` or `ir.attachment`.
+Extends the catalog form `serichai_product_catalog.product_catalog_view_form` of `specs/012-product-catalog`.
+Provider: area `backend` (`views/product_template_views.xml`). Consumers: Odoo web client (no code of ours) and
+area `frontend` (`static/src/scss/catalog.scss`, through the CSS class hooks below). Anything not listed is
+unchanged; the form still has no chatter (FR-010). The tab shows product-level documents only
+(`product_document_ids`; variant documents are not shown, FR-001, EC-8), and no code of ours changes
+`product.document` or `ir.attachment`.
+
+**Amended by change requests CR-1..CR-4 (after Gate 3).** The kanban/gallery, the manager editable node and the
+empty-state text of the first version are gone; the Sales and Purchase pages are removed. The page has two tabs:
+Specification and Documents.
 
 Naming and error conventions: Odoo 19 (fields/URLs below are the public interface; server errors are Odoo
 `AccessError` dialogs).
 
-## 1. Documents page
+## 1. Documents page (CR-1, CR-2)
 
-`<page name="documents" string="Documents">`, after `purchase` in the notebook.
+`<page name="documents" string="Documents">`, the last page of the notebook.
 
 | Node | Groups | Mode | Subview |
 |---|---|---|---|
-| `product_document_ids` | `product.group_product_manager` | editable: x2many **Add** (standard `product.document` form dialog, context `default_res_model='product.template'`) and card delete link (`type="delete"`) | inline `<kanban can_open="0">` |
-| `product_document_ids` | `!product.group_product_manager` | `readonly="1"`, no add/delete | same kanban without the delete link |
-| empty-state `<div>` | all | `invisible="product_document_ids"` | text "No documents yet." (EC-1); managers also have **Add** |
+| `product_document_ids` | none (all internal users) | `readonly="1"`; no add, no delete | `<list no_open="1">` |
 
-Kanban fields read by the cards (must be in the arch): `ir_attachment_id`, `name`, `mimetype`, `type`, `url`.
+List columns: `name` (File name), `mimetype` (File Type), `write_date` (Updated, `widget="date"`), `datas`
+(Download, `widget="binary"`, readonly: download button for files only).
 
-Card links (FR-003):
-
-| Card | Element | URL |
-|---|---|---|
-| image (`type == 'binary'` and `mimetype` starts with `image/`) | thumbnail, opens larger view in a new tab | `<img src="/web/image/{ir_attachment_id}/300x300">` inside `<a href="/web/image/{ir_attachment_id}" target="_blank">` |
-| any binary | download icon (`fa-download`, `aria-label="Download"`) | `/web/content/{ir_attachment_id}?download=true` |
-| `type == 'url'` | link icon | `{url}`, `target="_blank"` |
+Rows are not clickable (`no_open="1"`); the download button is the only action (FR-003). No empty-state text, no
+thumbnail, no larger view, no link icon, no kanban, no menu. Documents are added and removed in the standard
+product form (standard Documents), not here (CR-2).
 
 | Error case id | Condition | Result |
 |---|---|---|
-| `docs_write_refused` | non-manager forces add/delete (RPC `web_save` with `product_document_ids` commands, `product.document.create/unlink`, `/product/document/upload`) | `AccessError` (ACL); upload route returns nothing; documents unchanged (FR-006, EC-4) |
-| `download_no_read` | user without read access on the product (portal/public) | `/web/content` / `/web/image` 403/404 (core) |
+| `docs_write_refused` | non-manager forces add/delete through the standard path (RPC `web_save` with `product_document_ids` commands, `product.document.create/unlink`, `/product/document/upload`) | `AccessError` (ACL); upload route returns nothing; documents unchanged (FR-006, EC-4) |
+| `download_no_read` | user without read access on the product (portal/public) | `/web/content` 403/404 (core) |
 
-## 2. Main-photo download
+## 2. Main-photo download (CR-3)
 
-`<field name="image_1920" widget="binary" readonly="1" filename="name" invisible="not image_1920"
-class="o_serichai_product_catalog_photo_download"/>`, all users, inside the side column after the photo nodes.
-Click → `/web/content` (model `product.template`, field `image_1920`, `download=true`): original image, file name
-`<product name>.<ext>` (FR-004). No photo → node invisible (EC-3).
+`<field name="image_1920" widget="binary" readonly="1" filename="catalog_photo_filename"
+invisible="not image_1920" class="o_serichai_product_catalog_photo_download"/>` plus a hidden
+`catalog_photo_filename` node, all users, inside the side column after the photo nodes. Click downloads the
+original image (`/web/content`, `download=true`) named `<product name>.<ext>`.
 
-## 3. CSS class hooks (provider XML → frontend SCSS)
+`catalog_photo_filename` (Char, computed, not stored, depends on `name`, `image_1920`): `/` in the name becomes
+`-`, blank name becomes `image`, extension sniffed from the image bytes (png, jpg, gif, webp, svg), default `png`.
+No photo -> node invisible (EC-3).
+
+## 3. CSS class hooks (provider XML -> frontend SCSS)
 
 | Class | On | Used for |
 |---|---|---|
-| `o_serichai_product_catalog_docs` | both `product_document_ids` nodes | grid container |
-| `o_serichai_product_catalog_doc_image` | card body of image documents | gallery tile |
-| `o_serichai_product_catalog_doc_file` | card body of other documents | full-width list row, ordered after images |
-| `o_serichai_product_catalog_photo_download` | photo download node | overlay icon on the photo |
+| `o_serichai_product_catalog_photo_download` | photo download node | download icon only (text hidden) |
 | existing `o_serichai_product_catalog_form/_layout/_side/_main/_hero_img` | unchanged | stacked below 992 px (FR-012) |
 
-Breakpoint: `max-width: 991.98px` = phone and tablet; ≥ 992 px renders exactly as before (FR-013).
+The Documents classes (`_docs`, `_doc_image`, `_doc_file`) no longer exist. Breakpoint: `max-width: 991.98px` =
+phone and tablet; >= 992 px renders as before (FR-013).
 
 ## Consumer usage
 
 - **backend** `views/product_template_views.xml`: declares all nodes above.
-- **frontend** `static/src/scss/catalog.scss`: styles only the classes listed; every rule nested in
+- **frontend** `static/src/scss/catalog.scss`: the photo icon rule and the <992 px rules, nested in
   `.o_serichai_product_catalog_form`.
-- Web client: strips nodes by `groups`, evaluates `invisible`, saves x2many commands with the product
-  (`web_save`), shows server `AccessError` as a dialog.
+- Web client: renders the list and binary download, evaluates `invisible`, shows server `AccessError` as a dialog.

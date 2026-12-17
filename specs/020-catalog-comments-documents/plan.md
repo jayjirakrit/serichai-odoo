@@ -5,11 +5,13 @@
 **Input**: `specs/020-catalog-comments-documents/spec.md` (Gate 1: comments removed; Gate 2: document logging removed, product-level documents only). Findings in
 [research.md](./research.md); review aid in [design.md](./design.md).
 
+> **Amended after Gate 3 by change requests CR-1..CR-5 (spec.md, end).** Items 1-2 below describe the first build; the current state is: read-only `<list no_open="1">` Documents tab (no kanban, no manager node, no Documents SCSS), photo download named by computed `catalog_photo_filename`, Sales/Purchase tabs and purchase/cost/margin removed, `depends = ['product', 'project']`, log written inline in `write` (no `_catalog_log`).
+
 ## Summary
 
 Extend `serichai_product_catalog` (19.0.1.3.0 → 19.0.1.4.0), native views + SCSS only, no JavaScript:
 
-1. **Documents tab** on `product_catalog_view_form`: the standard `product.template.product_document_ids`
+1. **Documents tab** (first build; superseded by CR-1/CR-2) on `product_catalog_view_form`: the standard `product.template.product_document_ids`
    One2many rendered as an inline kanban. Images and other files come from the same record set; SCSS
    (`order` + full-width rows via `:has()`) puts the image tiles first as a gallery and the other files
    below as a list. Plain `<a>` links serve thumbnails (`/web/image/<attachment>`), the larger view
@@ -33,8 +35,7 @@ No new model, stored field, group, ACL, record rule, controller or migration.
 
 **Language/Version**: Odoo 19.0, Python 3.12, XML views, SCSS.
 
-**Primary Dependencies**: existing `product` (brings `mail`, `product.document`), `purchase`, `project`.
-No new dependency.
+**Primary Dependencies**: `product` (brings `mail`, `product.document`) and `project`. `purchase` dropped by CR-4.
 
 **Storage**: N/A (no schema change). Log entries are standard `mail.message` rows. See
 [data-model.md](./data-model.md).
@@ -56,7 +57,7 @@ chatter on the catalog form (FR-010); SCSS only Bootstrap CSS variables, `o_seri
 prefix, mobile rules scoped to the catalog form (FR-013).
 
 **Scale/Scope**: 1 modified model file (`product_template.py`), 1 view file, 1 SCSS file, manifest,
-`th.po`/`.pot`, 2 new test files.
+`th.po`/`.pot`, 2 new test files (14 tests) and purchase-related tests removed from 4 existing test files (CR-5).
 
 ## Constitution Check
 
@@ -99,14 +100,14 @@ specs/020-catalog-comments-documents/
 ```text
 serichai-odoo/serichai_product_catalog/
 ├── __manifest__.py                     # version 19.0.1.4.0
-├── models/product_template.py          # write(): Internal Notes log; _catalog_log()
-├── views/product_template_views.xml    # Documents page, photo download node
-├── static/src/scss/catalog.scss        # gallery/list grid, photo overlay, <992px stacking
+├── models/product_template.py          # write(): Internal Notes log (inline); catalog_photo_filename
+├── views/product_template_views.xml    # Documents list page, photo download node; no Sales/Purchase
+├── static/src/scss/catalog.scss        # photo download icon, <992px stacking (no Documents rules)
 ├── i18n/{th.po,serichai_product_catalog.pot}
 └── tests/
     ├── __init__.py
-    ├── test_catalog_change_log.py      # new
-    └── test_catalog_documents_access.py   # new
+    ├── test_product_template.py      # new (catalog views, access, create, change log)
+    └── test_product_document.py   # new (document rights)
 ```
 
 **Structure Decision**: extend the existing addon; all catalog views stay in one view file (as 012/018).
@@ -121,7 +122,7 @@ No new model file: the only override is on `product.template`, already in `model
 ## API Contracts
 
 - [contracts/catalog-product-page-ui.md](./contracts/catalog-product-page-ui.md): delta on the catalog form
-  (spec 012): Documents page fields and groups, download/preview URLs, photo download node, CSS class hooks.
+  (spec 012): read-only Documents list, photo download node and filename, CSS class hooks.
   Provider `backend` (view XML); consumers Odoo web client and `frontend` (`catalog.scss`).
 - [contracts/product-change-log-api.md](./contracts/product-change-log-api.md): which `product.template` writes
   produce the silent "Internal Notes updated" `mail.message`, its shape, access errors. Provider `backend`; consumers the

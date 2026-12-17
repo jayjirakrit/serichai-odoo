@@ -1,5 +1,7 @@
 # Research: Catalog Documents, Change Log and Mobile Product Page
 
+> **Amended after Gate 3 (CR-1..CR-5).** R1 and R5 (kanban gallery, manager Add/delete, SCSS grid with `:has()`) describe the first build and are superseded: the Documents tab is a plain read-only `<list no_open="1">` without Documents SCSS (CR-1, CR-2). R6 (photo download) now uses `filename="catalog_photo_filename"` (CR-3). Sales/Purchase, cost and margin are removed (CR-4). The other findings still hold.
+
 No "NEEDS CLARIFICATION" was left in the Technical Context. Each item records a decision, verified in the
 vendored Odoo 19 source unless noted. Requirements are cited by the final spec IDs (FR-001..FR-013, EC-1..EC-8).
 

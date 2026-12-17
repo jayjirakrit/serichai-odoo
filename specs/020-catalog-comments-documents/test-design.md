@@ -12,19 +12,24 @@ the Documents tab relies on it: managers-only add/remove (FR-006, NFR-002, SC-00
 Constitution IV asks for explicit positive and negative tests of the access restrictions a feature depends on.
 No test claims that files attached in the history become documents (FR-007).
 
+> **Amended after Gate 3 (CR-1..CR-5).** TC ids below stay as the design record. The tests were refactored to
+> business logic only and no longer carry TC ids in their names; section 4.0 maps each TC to the current test
+> method. TCs for behaviour removed by change request are marked "removed by change request". Current gate:
+> 48 tests, 0 failed (also on a fresh DB without `purchase`).
+
 ## 1. Strategy
 
 | Area | Framework / gate | Levels | Coverage target | Location & naming |
 |------|------------------|--------|-----------------|-------------------|
-| backend | Odoo `TransactionCase`, `@tagged('post_install', '-at_install')`; `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_product_catalog --test-enable --stop-after-init --test-tags /serichai_product_catalog` | integration (real ORM, real ACL, real `mail`) | every branch of the new `product_template.write` / `_catalog_log`; every contract error case | `serichai_product_catalog/tests/test_catalog_*.py`, method `test_tc_0NN_<what>` |
+| backend | Odoo `TransactionCase`, `@tagged('post_install', '-at_install')`; `cd odoo && ../.venv/bin/python3 odoo-bin --addons-path=addons,../muk_web_theme,../serichai-odoo -d serichai-test-012 -u serichai_product_catalog --test-enable --stop-after-init --test-tags /serichai_product_catalog` | integration (real ORM, real ACL, real `mail`) | every branch of the new `product_template.write` (inline log); every contract error case | `serichai_product_catalog/tests/test_catalog_*.py`, descriptive method names without TC ids (CR-5) |
 | frontend | none (user decision) | — | — | — |
 
 ## 2. Layers
 
 | Area | Layer | Source files | Level | Fakes | Test file pattern | Follow |
 |------|-------|--------------|-------|-------|-------------------|--------|
-| backend | model (change log) | `models/product_template.py` | integration | nothing; SMTP never reached (log only, no `mail.mail` expected) | `tests/test_catalog_change_log.py` | `tests/test_catalog_access.py` (users in `setUpClass`) |
-| backend | security (rights) | core `product.document` / `product.template` ACL used by `views/product_template_views.xml` | integration | nothing | `tests/test_catalog_documents_access.py` | `tests/test_catalog_access.py` (`assertRaises(AccessError)`) |
+| backend | model (change log) | `models/product_template.py` | integration | nothing; SMTP never reached (log only, no `mail.mail` expected) | `tests/test_product_template.py` | `tests/test_product_template.py` (users in `setUpClass`) |
+| backend | security (rights) | core `product.document` / `product.template` ACL used by `views/product_template_views.xml` | integration | nothing | `tests/test_product_document.py` | `tests/test_product_template.py` (`assertRaises(AccessError)`) |
 
 ## 3. Coverage matrix
 
@@ -33,7 +38,7 @@ No test claims that files attached in the history become documents (FR-007).
 | US1.AS3 (download = read access) | P1 | TC-010 | security | backend |
 | US1.AS4 (main photo, read access) | P1 | TC-015 | security | backend |
 | US1.AS5 (server part: no rights) | P1 | TC-011, TC-012, TC-013 | security | backend |
-| US2.AS1, US2.AS3 | P2 | TC-016 | security | backend |
+| ~~US2.AS1~~ (removed by change request, CR-2), US2.AS3 | P2 | TC-016 (adjusted: core manager rights, standard path) | security | backend |
 | US2.AS4 | P2 | TC-011, TC-012, TC-013 | security | backend |
 | US3.AS1 | P2 | TC-001 | model | backend |
 | US3.AS2 | P2 | TC-002, TC-003 | model | backend |
@@ -54,6 +59,30 @@ No test claims that files attached in the history become documents (FR-007).
 
 ## 4. Test cases
 
+### 4.0 TC to current test method (CR-5)
+
+| TC | Current test (`tests/`) | Status |
+|----|-------------------------|--------|
+| TC-001 | `test_product_template.py::test_change_logs_one_entry_without_text` | kept (author asserted; text/no old/new) |
+| TC-002 | `test_unchanged_notes_not_logged` | kept |
+| TC-003 | `test_empty_markup_equals_empty_notes` | kept |
+| TC-004 | `test_clearing_notes_is_a_change` | kept |
+| TC-005 | `test_variant_write_logs_on_template` | kept |
+| TC-006 | `test_creation_not_logged` | kept |
+| TC-007 | `test_batch_write_logs_only_changed_products` | kept |
+| TC-008 | `test_entry_is_silent` | kept |
+| TC-009 | `test_document_changes_not_logged` | kept |
+| TC-010 | `test_product_document.py::test_internal_user_reads_documents_and_photo` | kept (also covers TC-015) |
+| TC-011, TC-012, TC-013 | `test_internal_user_cannot_add_or_remove_documents` | merged into one test |
+| TC-014 | `test_internal_user_cannot_change_notes` | kept |
+| TC-015 | `test_internal_user_reads_documents_and_photo` | merged into TC-010 test |
+| TC-016 | `test_manager_adds_and_removes_documents` | adjusted by CR-2: asserts only the core manager right on the standard path (create/delete through `product_document_ids`), no longer a catalog-tab flow |
+| TC-017 (new, CR-3) | `test_product_template.py::test_photo_filename_keeps_extension` | new: `/` to `-`, extension from bytes, default `png`; blank name `image` is documented in the compute |
+| gallery, larger view, link icon, empty-state (US1.AS2, FR-005) | none (UI walkthrough only) | removed by change request (CR-1) |
+| manager add/remove from the catalog tab (US2.AS1/AS2) | none | removed by change request (CR-2) |
+| cost, margin, tax-inclusive price, purchase filter/badge tests | removed from `test_product_template.py`, `test_product_template.py`, `test_product_template.py`, `test_product_line.py` | removed by change request (CR-4) |
+
+
 Entry = `mail.message` on the product template with `message_type='notification'`, found by
 `_catalog_entries(product)` (diff before/after the action).
 
@@ -61,7 +90,7 @@ Entry = `mail.message` on the product template with `message_type='notification'
 
 #### 4.1.1 model (change log)
 
-##### `serichai_product_catalog/tests/test_catalog_change_log.py` — tests `models/product_template.py` — US3
+##### `serichai_product_catalog/tests/test_product_template.py` — tests `models/product_template.py` — US3
 
 | TC | Spec | Scenario | Given | When | Then | Priority |
 |----|------|----------|-------|------|------|----------|
@@ -77,7 +106,7 @@ Entry = `mail.message` on the product template with `message_type='notification'
 
 #### 4.1.2 security (rights)
 
-##### `serichai_product_catalog/tests/test_catalog_documents_access.py` — tests core ACL as used by `views/product_template_views.xml` — US1, US2
+##### `serichai_product_catalog/tests/test_product_document.py` — tests core ACL as used by `views/product_template_views.xml` — US1, US2
 
 | TC | Spec | Scenario | Given | When | Then | Priority |
 |----|------|----------|-------|------|------|----------|
@@ -87,13 +116,13 @@ Entry = `mail.message` on the product template with `message_type='notification'
 | TC-013 | FR-006, US2.AS4 | Plain user, catalog tab commands | product with a document | plain user writes `product_document_ids` with `Command.create` and with `Command.delete` | `AccessError` both times; documents unchanged | Must |
 | TC-014 | FR-008, template_write_denied | Plain user cannot change notes | product with notes | plain user writes `description` | `AccessError`; notes unchanged; 0 entries | Must |
 | TC-015 | FR-004, US1.AS4 | Main photo readable | product with `image_1920` | plain user reads `image_1920` | original bytes returned | Should |
-| TC-016 | FR-001, US2.AS1, US2.AS3 | Manager adds through the tab path (positive) | product | manager writes `product_document_ids: [Command.create({name, raw, res_model: 'product.template'})]` | document exists and is found by `_get_product_document_domain()` (standard Documents); `Command.delete` removes it from both | Must |
+| TC-016 | FR-001, US2.AS3 (CR-2: core manager right only) | Manager adds/removes through `product_document_ids` (positive; standard path, no catalog tab flow) | product | manager writes `product_document_ids: [Command.create({name, raw, res_model: 'product.template'})]` | document exists and is found by `_get_product_document_domain()` (standard Documents); `Command.delete` removes it from both | Must |
 
 ## 5. Unit test implementation per layer
 
-### 5.1 backend · model (change log) — TC-001
+### 5.1 backend · model (change log) — TC-001 (first-build sketch; current code uses the names in 4.0)
 
-Follows: `tests/test_catalog_access.py`
+Follows: `tests/test_product_template.py`
 
 ```python
 @tagged('post_install', '-at_install')
@@ -112,7 +141,7 @@ class TestCatalogChangeLog(TransactionCase):
         return product.message_ids.filtered(
             lambda m: m.message_type == 'notification')
 
-    def test_tc_001_notes_change_logged(self):
+    def test_change_logs_one_entry_without_text(self):  # was test_tc_001_...
         before = self._catalog_entries(self.product)
         self.product.with_user(self.manager).write({'description': '<p>New</p>'})
         entries = self._catalog_entries(self.product) - before
@@ -123,15 +152,14 @@ class TestCatalogChangeLog(TransactionCase):
         self.assertEqual(entries.author_id, self.manager.partner_id)
 ```
 
-**Shape**: real users via `new_test_user`, act with `with_user`, diff of entries before/after, TC-ID in the method
-name.
+**Shape**: real users via `new_test_user`, act with `with_user`, filter the product's log entries; descriptive method names (no TC id, CR-5).
 
 ### 5.2 backend · security (rights) — TC-011
 
-Follows: `tests/test_catalog_access.py::test_plain_user_reads_but_cannot_change_products`
+Follows: `tests/test_product_template.py::test_plain_user_reads_but_cannot_change_products`
 
 ```python
-    def test_tc_011_plain_user_cannot_add_document(self):
+    def test_internal_user_cannot_add_or_remove_documents(self):  # was test_tc_011_..., merged with TC-012/013
         Document = self.env['product.document'].with_user(self.plain_user)
         with self.assertRaises(AccessError):
             Document.create({
@@ -162,12 +190,13 @@ Follows: `tests/test_catalog_access.py::test_plain_user_reads_but_cannot_change_
 
 | Spec item | Reason | Covered by |
 |-----------|--------|------------|
-| US1.AS1, US1.AS2, FR-003 (gallery, list, larger view, download icons) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §2 |
+| US1.AS1, FR-003 (plain list, columns, non-clickable rows, download button; US1.AS2 gallery/larger view removed by change request CR-1) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §2 |
 | US1.AS4 display, FR-004 icon, EC-3 (no icon without photo) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §2 |
-| US1.AS5 (no add/remove controls for non-managers), EC-1, FR-005 (empty state) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §2, §3 |
-| US2.AS2 (remove from the tab, UI flow) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md); server path in TC-016 | quickstart §3 |
+| US1.AS5 (no add/remove controls for anyone, CR-2), EC-1 (empty list; FR-005 removed by change request) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §2, §3 |
+| US2.AS1, US2.AS2 (manage from the tab) | removed by change request (CR-2); managers use the standard form, core rights in TC-016 | quickstart §3 |
 | US3.AS5, FR-010 (no history area on the catalog page) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §4 |
 | EC-8 (variant documents not shown) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md); follows from using `product_document_ids` | quickstart §3 |
+| FR-014 (only Specification and Documents tabs, no purchase dependency) | verified on a fresh DB without `purchase` (CR-4) and by walkthrough | quickstart §2 |
 | US4.AS1..AS5, FR-012, FR-013, SC-003, SC-004 (phone/tablet/desktop layout) | UI check — out of test scope by user decision; verified by manual walkthrough (quickstart.md) | quickstart §5-7 |
 | FR-007, EC-5 (history attachments) | Standard Odoo behaviour, no code of ours; no claim tested | quickstart §4 (observe only) |
 | NFR-003 (Thai wording) | Translation file content | quickstart §4 |
