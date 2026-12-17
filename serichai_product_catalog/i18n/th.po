@@ -311,3 +311,54 @@ msgstr "คุณไม่มีสิทธิ์เข้าถึงหน้
 #: model:ir.model.constraint,message:serichai_product_catalog.constraint_project_task_product_line__quantity_non_negative
 msgid "Quantity cannot be negative."
 msgstr "จำนวนต้องไม่ติดลบ"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Documents"
+msgstr "เอกสาร"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "No documents yet."
+msgstr "ยังไม่มีเอกสาร"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Remove"
+msgstr "ลบ"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Open link"
+msgstr "เปิดลิงก์"
+
+#. module: serichai_product_catalog
+#. odoo-python
+#: code:addons/serichai_product_catalog/models/product_template.py:0
+msgid "Internal Notes updated"
+msgstr "อัปเดตบันทึกภายในแล้ว"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Link"
+msgstr "ลิงก์"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "File"
+msgstr "ไฟล์"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "File Type"
+msgstr "ประเภทไฟล์"
+
+#. module: serichai_product_catalog
+#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
+msgid "Updated"
+msgstr "อัปเดตล่าสุด"
