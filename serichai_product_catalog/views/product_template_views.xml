@@ -158,7 +158,6 @@
                             <field name="product_document_ids" class="o_serichai_product_catalog_docs" readonly="1">
                                 <list no_open="1">
                                     <field name="name"/>
-                                    <field name="mimetype" string="File Type"/>
                                     <field name="write_date" string="Updated" widget="date"/>
                                     <field name="datas" string="Download" widget="binary" readonly="1"/>
                                 </list>

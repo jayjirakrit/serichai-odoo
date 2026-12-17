@@ -229,10 +229,5 @@ msgstr "อัปเดตบันทึกภายในแล้ว"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "File Type"
-msgstr "ประเภทไฟล์"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
 msgid "Updated"
 msgstr "อัปเดตล่าสุด"
