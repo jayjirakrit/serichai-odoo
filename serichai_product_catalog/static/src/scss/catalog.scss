@@ -244,6 +244,35 @@
         border-bottom: 2px solid var(--primary);
         font-weight: 600;
     }
+
+    // Download icon over the photo; text kept for screen readers only.
+    .o_serichai_product_catalog_photo_download a {
+        font-size: 0;
+
+        .fa {
+            font-size: 1rem;
+            color: var(--primary);
+        }
+    }
+
+    // Phone and tablet: photo and key info above the tabs.
+    @media (max-width: 991.98px) {
+        .o_serichai_product_catalog_layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .o_serichai_product_catalog_side {
+            position: static;
+        }
+
+        .o_serichai_product_catalog_hero_img {
+            height: 220px;
+        }
+
+        .o_notebook .nav {
+            flex-wrap: wrap;
+        }
+    }
 }
 
 // Specification content: bordered tables, callouts and links.
