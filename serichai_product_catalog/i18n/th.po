@@ -18,28 +18,8 @@ msgstr ""
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted me-2\">Customer Taxes</span>"
-msgstr "<span class=\"small text-muted me-2\">ภาษีลูกค้า</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted me-2\">Vendor Taxes</span>"
-msgstr "<span class=\"small text-muted me-2\">ภาษีผู้ขาย</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Attributes"
-msgstr "คุณลักษณะ"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
 msgid "Barcode"
 msgstr "บาร์โค้ด"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_search
-msgid "Can be Purchased"
-msgstr "ซื้อได้"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_search
@@ -51,24 +31,6 @@ msgstr "ขายได้"
 #: model:ir.ui.menu,name:serichai_product_catalog.product_catalog_menu
 msgid "Catalog"
 msgstr "แคตตาล็อก"
-
-#. module: serichai_product_catalog
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_product__catalog_cost_incl_tax
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_template__catalog_cost_incl_tax
-msgid "Catalog Cost Incl Tax"
-msgstr "ต้นทุนรวมภาษี"
-
-#. module: serichai_product_catalog
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_product__catalog_margin
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_template__catalog_margin
-msgid "Catalog Margin"
-msgstr "กำไรขั้นต้น"
-
-#. module: serichai_product_catalog
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_product__catalog_price_incl_tax
-#: model:ir.model.fields,field_description:serichai_product_catalog.field_product_template__catalog_price_incl_tax
-msgid "Catalog Price Incl Tax"
-msgstr "ราคารวมภาษี"
 
 #. module: serichai_product_catalog
 #. odoo-javascript
@@ -88,24 +50,9 @@ msgid "ID"
 msgstr "ไอดี"
 
 #. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Lead Time (days)"
-msgstr "ระยะเวลาจัดส่ง (วัน)"
-
-#. module: serichai_product_catalog
 #: model_terms:ir.actions.act_window,help:serichai_product_catalog.product_catalog_action
 msgid "No products found"
 msgstr "ไม่พบสินค้า"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "No purchase description"
-msgstr "ไม่มีรายละเอียดการซื้อ"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "No sales description"
-msgstr "ไม่มีรายละเอียดการขาย"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
@@ -128,14 +75,6 @@ msgid "Product"
 msgstr "สินค้า"
 
 #. module: serichai_product_catalog
-#. odoo-javascript
-#: code:addons/serichai_product_catalog/static/src/fields/catalog_hero_field.xml:0
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_kanban
-msgid "Purchase"
-msgstr "จัดซื้อ"
-
-#. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_list
 msgid "Reference"
 msgstr "รหัสอ้างอิง"
@@ -146,11 +85,6 @@ msgstr "รหัสอ้างอิง"
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_kanban
 msgid "Sale"
 msgstr "ขาย"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Sales"
-msgstr "การขาย"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
@@ -174,11 +108,6 @@ msgstr "หน่วยวัด"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Vendor Pricelist"
-msgstr "ราคาผู้ขาย"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
 msgid "Volume"
 msgstr "ปริมาตร"
 
@@ -191,36 +120,6 @@ msgstr "น้ำหนัก"
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
 msgid "Write the product specification…"
 msgstr "เขียนสเปกสินค้า…"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Sales Price</span>"
-msgstr "<span class=\"small text-muted d-block\">ราคาขาย</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Price incl. Tax</span>"
-msgstr "<span class=\"small text-muted d-block\">ราคารวมภาษี</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Margin</span>"
-msgstr "<span class=\"small text-muted d-block\">กำไรขั้นต้น</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Cost</span>"
-msgstr "<span class=\"small text-muted d-block\">ต้นทุน</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Cost incl. Tax</span>"
-msgstr "<span class=\"small text-muted d-block\">ต้นทุนรวมภาษี</span>"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "<span class=\"small text-muted d-block\">Unit of Measure</span>"
-msgstr "<span class=\"small text-muted d-block\">หน่วยวัด</span>"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_search
@@ -319,39 +218,14 @@ msgstr "เอกสาร"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "No documents yet."
-msgstr "ยังไม่มีเอกสาร"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
 msgid "Download"
 msgstr "ดาวน์โหลด"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Remove"
-msgstr "ลบ"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Open link"
-msgstr "เปิดลิงก์"
 
 #. module: serichai_product_catalog
 #. odoo-python
 #: code:addons/serichai_product_catalog/models/product_template.py:0
 msgid "Internal Notes updated"
 msgstr "อัปเดตบันทึกภายในแล้ว"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "Link"
-msgstr "ลิงก์"
-
-#. module: serichai_product_catalog
-#: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
-msgid "File"
-msgstr "ไฟล์"
 
 #. module: serichai_product_catalog
 #: model_terms:ir.ui.view,arch_db:serichai_product_catalog.product_catalog_view_form
